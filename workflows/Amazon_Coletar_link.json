@@ -1,0 +1,1143 @@
+{
+  "name": "Amazon Coletar link",
+  "nodes": [
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        4032,
+        192
+      ],
+      "id": "7bc1650c-61a2-4d5a-8209-703cbf613ec8",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googlePalmApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const headers = [\"asin\", \"product_name\", \"categoryName\", \"price\", \"price_original\", \"Porcentagem_Desconto\", \"Cupom\", \"Fretegratis\", \"Avaliação\", \"imageLink\",\"canonicalProductLink\", \"Link_Afiliado\", \"Ja Foi Enviado\", \"Data Envio\", \"lastSeenAt\"];\nconst row = {};\nfor (const h of headers) { row[h] = ''; }\nreturn [{ json: row }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        128
+      ],
+      "id": "939834b6-6121-4915-8200-f848709ace34",
+      "name": "Preparar headers Página"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Página2",
+          "mode": "name",
+          "cachedResultName": "Página2"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "categoryName",
+              "displayName": "categoryName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price_original",
+              "displayName": "price_original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Porcentagem_Desconto",
+              "displayName": "Porcentagem_Desconto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cupom",
+              "displayName": "Cupom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fretegratis",
+              "displayName": "Fretegratis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Avaliação",
+              "displayName": "Avaliação",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "imageLink",
+              "displayName": "imageLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link_Afiliado",
+              "displayName": "Link_Afiliado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ja Foi Enviado",
+              "displayName": "Ja Foi Enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Data Envio",
+              "displayName": "Data Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        128
+      ],
+      "id": "550bed6d-91cf-4352-8315-0f41231476d0",
+      "name": "Setup headers Página",
+      "credentials": {
+        "googleApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googleApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const PAGES_PER_SOURCE = 3;\n\nconst sources = [\n  {\n    name: 'Deals - Eletrônicos',\n    type: 'deals',\n    baseUrl: 'https://www.amazon.com.br/deals?ref_=nav_cs_gb&bubble-id=deals-collection-electronics',\n  },\n  {\n    name: 'Deals - Computadores',\n    type: 'deals',\n    baseUrl: 'https://www.amazon.com.br/deals?ref_=nav_cs_gb&bubble-id=deals-collection-computers',\n  },\n  {\n    name: 'Deals - Video Games',\n    type: 'deals',\n    baseUrl: 'https://www.amazon.com.br/deals?ref_=nav_cs_gb&bubble-id=deals-collection-video-games',\n  },\n  {\n    name: 'Ofertas - Eletrônicos',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?rh=n%3A16243890011%2Cp_n_deal_type%3A23565493011&dc&qid=1778443925&rnid=23565491011&ref=sr_nr_p_n_deal_type_3',\n  },\n  {\n    name: 'Ofertas - Tablets',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?keywords=Tablets&i=computers&rh=n%3A16364762011%2Cp_n_deal_type%3A23565493011&dc&c=ts&qid=1778443926&rnid=23565491011&ts_id=16364762011&ref=sr_nr_p_n_deal_type_4&ds=v1%3ASczUJFKpr4EDZdHk%2B0aflE4Tiw2Ocqij7DdT305XPoY',\n  },\n  {\n    name: 'Ofertas - Computadores e Informática',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?rh=n%3A16243802011%2Cp_n_deal_type%3A23565493011&dc&qid=1778443937&rnid=23565491011&ref=sr_nr_p_n_deal_type_3',\n  },\n  {\n    name: 'Ofertas - Acessórios de Informática',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?rh=n%3A16364755011%2Cp_n_deal_type%3A23565493011&dc&qid=1778443943&rnid=23565491011&ref=sr_nr_p_n_deal_type_2',\n  },\n  {\n    name: 'Ofertas - Monitores e Periféricos',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?bbn=17351089011&rh=n%3A17351089011%2Cp_n_deal_type%3A23565493011&dc&qid=1778443945&rnid=23565491011&ref=sr_nr_p_n_deal_type_3',\n  },\n  {\n    name: 'Ofertas - Componentes PC',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?rh=n%3A16364752011%2Cp_n_deal_type%3A23565493011&dc&qid=1778443946&rnid=23565491011&ref=sr_nr_p_n_deal_type_3',\n  },\n  {\n    name: 'Ofertas - Redes e Conectividade',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?rh=n%3A16364750011%2Cp_n_deal_type%3A23565493011&dc&qid=1778443948&rnid=23565491011&ref=sr_nr_p_n_deal_type_3',\n  },\n  {\n    name: 'Ofertas - Celulares e Smartphones',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?rh=n%3A16253332011%2Cp_n_deal_type%3A23565493011&dc&qid=1778443972&rnid=23565491011&ref=sr_nr_p_n_deal_type_3',\n  },\n  {\n    name: 'Ofertas - Video Games',\n    type: 'search_deal',\n    baseUrl: 'https://www.amazon.com.br/s?i=videogames&rh=n%3A20971488011%2Cp_n_deal_type%3A23565493011&dc&language=pt_BR&ds=v1%3As9RgasOV12S3qH4RrKUBlWvFs%2FXsiiD1ZVj4gotvM%2Fs&brr=1&qid=1778443974&rd=1&rnid=23565491011&ref=sr_nr_p_n_deal_type_4',\n  },\n];\n\nfunction addPageParam(url, page) {\n  if (page <= 1) return url;\n\n  const [cleanUrl, ...hashParts] = String(url).split('#');\n  const hash = hashParts.length ? '#' + hashParts.join('#') : '';\n  const separator = cleanUrl.includes('?') ? '&' : '?';\n\n  return `${cleanUrl}${separator}page=${page}${hash}`;\n}\n\nfunction toJinaUrl(url) {\n  return 'https://r.jina.ai/' + url;\n}\n\nfunction shuffle(array) {\n  return array\n    .map(value => ({ value, sort: Math.random() }))\n    .sort((a, b) => a.sort - b.sort)\n    .map(({ value }) => value);\n}\n\nconst output = [];\n\nfor (const source of sources) {\n  for (let page = 1; page <= PAGES_PER_SOURCE; page++) {\n    const sourceUrl = addPageParam(source.baseUrl, page);\n\n    output.push({\n      json: {\n        categoryName: source.name,\n        sourceType: source.type,\n        page,\n        sourceUrl,\n        url: toJinaUrl(sourceUrl),\n        wait_source_seconds: Math.floor(Math.random() * 8) + 7,\n        wait_product_seconds: Math.floor(Math.random() * 12) + 10,\n      },\n    });\n  }\n}\n\nreturn shuffle(output);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        128
+      ],
+      "id": "0d4a2cf7-9976-4c63-b7a5-8662136b8614",
+      "name": "Gerar fontes Amazon1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            },
+            {
+              "name": "X-Timeout",
+              "value": "30"
+            },
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "X-With-Images-Summary",
+              "value": "all"
+            },
+            {
+              "name": "X-With-Links-Summary",
+              "value": "all"
+            },
+            {
+              "name": "X-Target-Selector",
+              "value": "body"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2240,
+        64
+      ],
+      "id": "29d66767-7cdb-4946-9dec-713adbafb343",
+      "name": "Ler fonte via Jina1",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = [];\nconst seen = new Set();\nconst now = new Date().toISOString();\n\nfunction getSourceContext(index) {\n  try {\n    return $('Loop Fontes Amazon1').item.json || {};\n  } catch (error) {}\n\n  try {\n    return $('Gerar fontes Amazon1').all()[index]?.json || {};\n  } catch (error) {}\n\n  return {};\n}\n\nfunction cleanText(value) {\n  return String(value || '')\n    .replace(/\\[[^\\]]*\\]\\([^\\)]*\\)/g, ' ')\n    .replace(/[*_#>|]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction normalizeText(value) {\n  return String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/[^a-z0-9\\s]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction decodeUrl(value) {\n  try {\n    return decodeURIComponent(String(value || '').replace(/&amp;/g, '&'));\n  } catch (error) {\n    return String(value || '').replace(/&amp;/g, '&');\n  }\n}\n\nfunction extractAsin(url) {\n  const value = decodeUrl(url);\n\n  const patterns = [\n    /\\/dp\\/([A-Z0-9]{10})(?:[/?#&]|$)/i,\n    /\\/gp\\/product\\/([A-Z0-9]{10})(?:[/?#&]|$)/i,\n    /\\/product\\/([A-Z0-9]{10})(?:[/?#&]|$)/i,\n    /asin=([A-Z0-9]{10})(?:[&#]|$)/i,\n  ];\n\n  for (const pattern of patterns) {\n    const match = value.match(pattern);\n    if (match) return match[1].toUpperCase();\n  }\n\n  return '';\n}\n\nfunction canonicalUrl(asin) {\n  return 'https://www.amazon.com.br/dp/' + asin;\n}\n\nconst NOISE_TERMS = [\n  'pelicula', 'película', 'vidro temperado', 'protetor de tela', 'protetor tela',\n  'capa ', 'capinha', 'case ', 'cases ', 'estojo', 'skin ', 'adesivo', 'snap case',\n  'suporte de celular', 'suporte para celular', 'pop socket', 'popsocket', 'cordao', 'cordão',\n  'pingente', 'chaveiro', 'organizador de cabos', 'presilha de cabo', 'cabo avulso comum'\n];\n\nfunction isUnimportantAccessory(title) {\n  const normalized = normalizeText(title);\n  return NOISE_TERMS.some(term => normalized.includes(normalizeText(term)));\n}\n\nfunction isNoise(title, url) {\n  const value = String(url || '').toLowerCase();\n  const text = String(title || '').toLowerCase();\n\n  return (\n    value.includes('/customer-reviews/') ||\n    value.includes('/hz/') ||\n    value.includes('/ap/') ||\n    value.includes('/gp/help/') ||\n    value.includes('/stores/') ||\n    value.includes('/cart/') ||\n    value.includes('/signin') ||\n    value.includes('/s?k=') ||\n    value.includes('/b?node=') ||\n    /^(comprar|comprar agora|adicionar|adicionar ao carrinho|ver oferta|ver opcoes|ver opções|ver detalhes|proximo|próximo|anterior|amazon)$/i.test(text) ||\n    isUnimportantAccessory(text)\n  );\n}\n\nfunction cleanTitle(title) {\n  return cleanText(title)\n    .replace(/^\\d+%\\s*off\\s*/i, '')\n    .replace(/\\bOfertas?\\s*\\d+(?:\\.\\d+)?\\b/gi, '')\n    .replace(/\\bPre[cç]o\\s+(?:da\\s+)?Oferta\\s*:?\\s*R\\$\\s*[\\d.]+,\\d{2}/gi, '')\n    .replace(/\\b(?:De|Por)\\s*:?\\s*R\\$\\s*[\\d.]+,\\d{2}/gi, '')\n    .replace(/R\\$\\s*[\\d.]+,\\d{2}/gi, '')\n    .replace(/\\s{2,}/g, ' ')\n    .trim();\n}\n\nfunction addCandidate(candidates, title, url, block = '', source = {}) {\n  const productLink = decodeUrl(url).replace(/\\)$/g, '').trim();\n  const asin = extractAsin(productLink);\n  const cleanedTitle = cleanTitle(title);\n\n  if (!asin) return;\n  if (!cleanedTitle || cleanedTitle.length < 8) return;\n  if (isNoise(cleanedTitle, productLink)) return;\n  if (/patrocinado|sponsored/i.test(block)) return;\n\n  candidates.push({\n    asin,\n    title: cleanedTitle,\n    productLink: canonicalUrl(asin),\n    source,\n  });\n}\n\nfunction extractCandidates(markdown, source) {\n  const candidates = [];\n  const text = String(markdown || '');\n\n  const linkRegex = /\\[([^\\]]{3,420})\\]\\((https?:\\/\\/(?:www\\.)?amazon\\.com\\.br[^\\)\\s]+|\\/[^\\)\\s]+)\\)/gi;\n  let match;\n\n  while ((match = linkRegex.exec(text)) !== null) {\n    const start = Math.max(0, match.index - 900);\n    const end = Math.min(text.length, match.index + 1800);\n    addCandidate(candidates, match[1], match[2], text.slice(start, end), source);\n  }\n\n  const rawUrlRegex = /https?:\\/\\/(?:www\\.)?amazon\\.com\\.br\\/[^\\s\\)\\]\\}\"]+/gi;\n\n  while ((match = rawUrlRegex.exec(text)) !== null) {\n    const start = Math.max(0, match.index - 600);\n    const end = Math.min(text.length, match.index + 800);\n    addCandidate(candidates, '', match[0], text.slice(start, end), source);\n  }\n\n  return candidates;\n}\n\nfor (let index = 0; index < items.length; index++) {\n  const response = items[index]?.json || {};\n  const source = getSourceContext(index);\n  const markdown = String(response.data || response.body || response.text || response.markdown || '');\n\n  for (const candidate of extractCandidates(markdown, source)) {\n    if (seen.has(candidate.asin)) continue;\n    seen.add(candidate.asin);\n\n    output.push({\n      json: {\n        asin: candidate.asin,\n        product_name: candidate.title,\n        categoryName: source.categoryName || '',\n        sourceType: source.sourceType || 'amazon',\n        page: source.page || '',\n        sourceUrl: source.sourceUrl || '',\n        price: null,\n        price_original: null,\n        Porcentagem_Desconto: 0,\n        Cupom: '',\n        Fretegratis: false,\n        'Avaliação': '',\n        imageLink: '',\n        canonicalProductLink: canonicalUrl(candidate.asin),\n        Link_Afiliado: '',\n        'Ja Foi Enviado': '',\n        'Data Envio': '',\n        lastSeenAt: now,\n        createdAt: now,\n        extraction_status: 'asin_found',\n        detailUrl: 'https://r.jina.ai/' + canonicalUrl(candidate.asin),\n        wait_product_seconds: source.wait_product_seconds || (Math.floor(Math.random() * 12) + 10),\n      },\n    });\n  }\n}\n\nif (!output.length) {\n  const source = getSourceContext(0);\n  return [\n    {\n      json: {\n        no_candidates_found: true,\n        asin: '',\n        categoryName: source.categoryName || '',\n        sourceType: source.sourceType || '',\n        page: source.page || '',\n        sourceUrl: source.sourceUrl || '',\n        extraction_status: 'no_asin_found',\n        markdownLength: String(items[0]?.json?.data || items[0]?.json?.body || '').length,\n        lastSeenAt: now,\n      },\n    },\n  ];\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        64
+      ],
+      "id": "57fe231b-4dcb-4540-a0df-c9622b1fb268",
+      "name": "Extrair ASINs da fonte1"
+    },
+    {
+      "parameters": {
+        "operation": "runCustomScript",
+        "scriptCode": "async function sleep(ms) {\n  return new Promise(resolve => setTimeout(resolve, ms));\n}\n\nfunction getCookieFromPreviousNodes() {\n  const possibleNodeNames = [\n    'Validar Cookies Amazon Puppeteer',\n    'Set Cookies Amazon',\n    'Ler Cookies Amazon Redis',\n    'Redis Get Amazon Cookies',\n    'Obter Cookies Amazon',\n  ];\n\n  for (const nodeName of possibleNodeNames) {\n    try {\n      const data = $(nodeName).item.json || {};\n      const cookie =\n        data.cookies ||\n        data['cookie-amazon'] ||\n        data.cookie_amazon ||\n        data.amazonCookies ||\n        '';\n\n      if (cookie && String(cookie).trim().length > 20) {\n        return String(cookie).trim();\n      }\n    } catch (error) {}\n  }\n\n  return String(\n    $json.cookies ||\n    $json['cookie-amazon'] ||\n    $json.cookie_amazon ||\n    $json.amazonCookies ||\n    ''\n  ).trim();\n}\n\nfunction parseCookies(cookieString) {\n  const map = new Map();\n\n  String(cookieString || '')\n    .split(';')\n    .map(cookie => cookie.trim())\n    .filter(Boolean)\n    .forEach(cookie => {\n      const index = cookie.indexOf('=');\n\n      const name = index >= 0\n        ? cookie.slice(0, index).trim()\n        : cookie.trim();\n\n      let value = index >= 0\n        ? cookie.slice(index + 1).trim()\n        : '';\n\n      if (!name || !value) return;\n\n      map.set(name, {\n        name,\n        value,\n        domain: '.amazon.com.br',\n        path: '/'\n      });\n    });\n\n  return [...map.values()];\n}\n\nfunction cookiesToString(cookies) {\n  const map = new Map();\n\n  for (const cookie of cookies || []) {\n    if (!cookie.name || !cookie.value) continue;\n    map.set(cookie.name, `${cookie.name}=${cookie.value}`);\n  }\n\n  return [...map.values()].join('; ');\n}\n\nfunction cleanText(value) {\n  return String(value || '')\n    .replace(/\\s+/g, ' ')\n    .replace(/[\\u200e\\u200f\\u202a-\\u202e]/g, '')\n    .trim();\n}\n\nfunction normalizeMoneyToNumber(value) {\n  if (value === null || value === undefined || value === '') return null;\n\n  if (typeof value === 'number') {\n    return Number.isFinite(value) ? Math.round(value * 100) / 100 : null;\n  }\n\n  let text = String(value)\n    .replace(/\\s/g, '')\n    .replace(/R\\$/gi, '')\n    .replace(/[^\\d,.-]/g, '');\n\n  if (!text) return null;\n\n  if (text.includes(',') && text.includes('.')) {\n    text = text\n      .replace(/\\.(?=\\d{3}(?:\\D|$))/g, '')\n      .replace(',', '.');\n  } else if (text.includes(',')) {\n    text = text.replace(',', '.');\n  } else if (/^\\d{1,3}(\\.\\d{3})+$/.test(text)) {\n    text = text.replace(/\\./g, '');\n  }\n\n  const number = Number(text);\n\n  return Number.isFinite(number)\n    ? Math.round(number * 100) / 100\n    : null;\n}\n\nfunction formatPriceBR(value) {\n  const number = normalizeMoneyToNumber(value);\n\n  if (number === null) return '';\n\n  return 'R$' + number.toLocaleString('pt-BR', {\n    minimumFractionDigits: 2,\n    maximumFractionDigits: 2\n  });\n}\n\nfunction calcDiscountPercent(price, originalPrice) {\n  const current = normalizeMoneyToNumber(price);\n  const original = normalizeMoneyToNumber(originalPrice);\n\n  if (!current || !original || original <= current) return 0;\n\n  return Math.round((1 - current / original) * 100);\n}\n\nfunction isAmazonBlockedPage(url, html, title = '') {\n  const currentUrl = String(url || '').toLowerCase();\n  const pageHtml = String(html || '');\n  const pageText = pageHtml.toLowerCase();\n  const pageTitle = String(title || '').toLowerCase();\n\n  const hasRealCaptcha =\n    pageText.includes('enter the characters you see below') ||\n    pageText.includes('digite os caracteres') ||\n    pageText.includes('/errors/validatecaptcha') ||\n    pageText.includes('validatecaptcha') ||\n    (\n      pageText.includes('captcha') &&\n      (\n        pageText.includes('characters') ||\n        pageText.includes('caracteres') ||\n        pageText.includes('robot')\n      )\n    );\n\n  const hasContinueChallenge =\n    pageText.includes('clique no botão abaixo para continuar comprando') ||\n    pageText.includes('click the button below to continue shopping');\n\n  const isChallengeUrl =\n    currentUrl.includes('/errors/validatecaptcha') ||\n    currentUrl.includes('/ap/cvf') ||\n    currentUrl.includes('/ap/signin');\n\n  const hasAmazonChallengeTracking =\n    pageText.includes('fls-na.amazon.com/1/oc-csi') &&\n    !pageText.includes('producttitle') &&\n    !pageText.includes('landingimage') &&\n    !pageText.includes('coreprice') &&\n    !pageText.includes('priceblock') &&\n    !pageText.includes('nav-logo') &&\n    !pageText.includes('nav-cart');\n\n  const challengeLikeTitle =\n    pageTitle.trim() === 'amazon.com.br' ||\n    pageTitle.trim() === 'amazon.com';\n\n  return (\n    hasRealCaptcha ||\n    hasContinueChallenge ||\n    isChallengeUrl ||\n    (hasAmazonChallengeTracking && challengeLikeTitle)\n  );\n}\n\nfunction hasProductSignals(html) {\n  const text = String(html || '').toLowerCase();\n\n  return (\n    text.includes('id=\"producttitle\"') ||\n    text.includes('id=producttitle') ||\n    text.includes('landingimage') ||\n    text.includes('coreprice') ||\n    text.includes('priceblock') ||\n    text.includes('priceblock_ourprice') ||\n    text.includes('priceblock_dealprice') ||\n    text.includes('acrCustomerReviewText'.toLowerCase()) ||\n    text.includes('availability')\n  );\n}\n\nfunction buildProductMarkdown(data) {\n  const lines = [];\n\n  lines.push(`Title: ${data.title || 'Amazon.com.br'}`);\n  lines.push('');\n  lines.push(`URL Source: ${data.url || ''}`);\n  lines.push('');\n  lines.push('Markdown Content:');\n  lines.push('');\n\n  if (data.pageBlocked) {\n    lines.push('#### Página bloqueada ou CAPTCHA');\n    lines.push('');\n    lines.push('A Amazon retornou uma página de continuação, CAPTCHA ou validação.');\n    return lines.join('\\n');\n  }\n\n  if (data.title) {\n    lines.push(`# ${data.title}`);\n    lines.push('');\n  }\n\n  if (data.price) {\n    lines.push(`Preço atual: ${formatPriceBR(data.price)}`);\n  }\n\n  if (data.price_original) {\n    lines.push(`Preço original: ${formatPriceBR(data.price_original)}`);\n  }\n\n  if (data.Porcentagem_Desconto) {\n    lines.push(`Desconto: ${data.Porcentagem_Desconto}%`);\n  }\n\n  if (data.Cupom) {\n    lines.push(`Cupom: ${data.Cupom}`);\n  }\n\n  if (data.Fretegratis) {\n    lines.push('Entrega GRÁTIS');\n  }\n\n  if (data.shippingText) {\n    lines.push(`Entrega: ${data.shippingText}`);\n  }\n\n  if (data.Vendedor) {\n    lines.push(`Vendido por: ${data.Vendedor}`);\n  }\n\n  if (data.Avaliacao) {\n    lines.push(`Avaliação: ${data.Avaliacao}`);\n  }\n\n  if (data.availability) {\n    lines.push(`Disponibilidade: ${data.availability}`);\n  }\n\n  if (data.imageLink) {\n    lines.push('');\n    lines.push(`![Imagem do produto](${data.imageLink})`);\n  }\n\n  lines.push('');\n  lines.push(`Link do produto: ${data.url}`);\n\n  return lines.join('\\n');\n}\n\nasync function configurePage() {\n  await $page.setViewport({\n    width: 1366,\n    height: 768\n  });\n\n  await $page.setUserAgent(\n    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36'\n  );\n\n  await $page.setExtraHTTPHeaders({\n    'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',\n    'DNT': '1',\n    'Upgrade-Insecure-Requests': '1'\n  });\n}\n\nasync function extractProductDataFromDom() {\n  return await $page.evaluate(() => {\n    function text(selector) {\n      const element = document.querySelector(selector);\n      return element ? element.textContent.replace(/\\s+/g, ' ').trim() : '';\n    }\n\n    function attr(selector, attribute) {\n      const element = document.querySelector(selector);\n      return element ? element.getAttribute(attribute) || '' : '';\n    }\n\n    function clean(value) {\n      return String(value || '')\n        .replace(/\\s+/g, ' ')\n        .replace(/[\\u200e\\u200f\\u202a-\\u202e]/g, '')\n        .trim();\n    }\n\n    function firstText(selectors) {\n      for (const selector of selectors) {\n        const value = text(selector);\n        if (value) return clean(value);\n      }\n      return '';\n    }\n\n    function firstAttr(selectors, attribute) {\n      for (const selector of selectors) {\n        const value = attr(selector, attribute);\n        if (value) return value;\n      }\n      return '';\n    }\n\n    function extractImageFromScripts() {\n      const scripts = Array.from(document.querySelectorAll('script'))\n        .map(script => script.textContent || '')\n        .join('\\n');\n\n      const patterns = [\n        /\"hiRes\"\\s*:\\s*\"([^\"]+)\"/,\n        /\"large\"\\s*:\\s*\"([^\"]+)\"/,\n        /\"mainUrl\"\\s*:\\s*\"([^\"]+)\"/\n      ];\n\n      for (const pattern of patterns) {\n        const match = scripts.match(pattern);\n        if (match && match[1]) {\n          return match[1]\n            .replace(/\\\\u002F/g, '/')\n            .replace(/\\\\\\//g, '/');\n        }\n      }\n\n      return '';\n    }\n\n    function getAllAmazonImages() {\n      const images = [];\n\n      document.querySelectorAll('img').forEach(img => {\n        const candidates = [\n          img.getAttribute('src'),\n          img.getAttribute('data-src'),\n          img.getAttribute('data-old-hires'),\n          img.getAttribute('data-a-dynamic-image')\n        ].filter(Boolean);\n\n        for (const candidate of candidates) {\n          if (candidate.includes('m.media-amazon.com/images/I/') || candidate.includes('images-na.ssl-images-amazon.com/images/I/')) {\n            images.push(candidate);\n          }\n        }\n      });\n\n      return [...new Set(images)];\n    }\n\n    function getPriceFromWholePart(selector) {\n      const root = document.querySelector(selector);\n      if (!root) return '';\n\n      const offscreen = root.querySelector('.a-offscreen');\n      if (offscreen && offscreen.textContent.trim()) {\n        return clean(offscreen.textContent);\n      }\n\n      const whole = root.querySelector('.a-price-whole');\n      const fraction = root.querySelector('.a-price-fraction');\n\n      if (whole) {\n        return clean(`R$${whole.textContent}${fraction ? fraction.textContent : '00'}`);\n      }\n\n      return clean(root.textContent);\n    }\n\n    const title = firstText([\n      '#productTitle',\n      '#title',\n      'h1#title',\n      'h1 span'\n    ]);\n\n    let price =\n      getPriceFromWholePart('#corePrice_feature_div .a-price') ||\n      getPriceFromWholePart('#corePriceDisplay_desktop_feature_div .a-price') ||\n      getPriceFromWholePart('.priceToPay') ||\n      getPriceFromWholePart('#priceblock_ourprice') ||\n      getPriceFromWholePart('#priceblock_dealprice') ||\n      firstText([\n        '#corePrice_feature_div .a-offscreen',\n        '#corePriceDisplay_desktop_feature_div .a-offscreen',\n        '.priceToPay .a-offscreen',\n        '#priceblock_ourprice',\n        '#priceblock_dealprice'\n      ]);\n\n    let priceOriginal = firstText([\n      '.basisPrice .a-offscreen',\n      '.a-price.a-text-price .a-offscreen',\n      '#listPrice .a-offscreen',\n      '#price .a-text-price .a-offscreen',\n      '#corePriceDisplay_desktop_feature_div .a-text-price .a-offscreen'\n    ]);\n\n    const discountText = firstText([\n      '.savingsPercentage',\n      '#corePriceDisplay_desktop_feature_div .savingsPercentage',\n      '#regularprice_savings .a-color-price',\n      '#dealprice_savings .a-color-price'\n    ]);\n\n    let imageLink =\n      firstAttr(['#landingImage'], 'src') ||\n      firstAttr(['#imgBlkFront'], 'src') ||\n      firstAttr(['#ebooksImgBlkFront'], 'src') ||\n      firstAttr(['#main-image'], 'src') ||\n      extractImageFromScripts();\n\n    const seller = firstText([\n      '#sellerProfileTriggerId',\n      '#merchant-info a',\n      '#merchant-info',\n      '#tabular-buybox-truncate-1 .tabular-buybox-text',\n      '#tabular-buybox .tabular-buybox-text'\n    ]);\n\n    const rating = firstText([\n      '#acrPopover .a-icon-alt',\n      'span[data-hook=\"rating-out-of-text\"]',\n      '.reviewCountTextLinkedHistogram .a-icon-alt'\n    ]);\n\n    const ratingCount = firstText([\n      '#acrCustomerReviewText',\n      '#acrCustomerReviewLink span'\n    ]);\n\n    const availability = firstText([\n      '#availability',\n      '#outOfStock',\n      '#availabilityInsideBuyBox_feature_div'\n    ]);\n\n    const shippingText = firstText([\n      '#mir-layout-DELIVERY_BLOCK-slot-PRIMARY_DELIVERY_MESSAGE_LARGE',\n      '#mir-layout-DELIVERY_BLOCK-slot-SECONDARY_DELIVERY_MESSAGE_LARGE',\n      '#deliveryBlockMessage',\n      '#amazonGlobal_feature_div',\n      '#freeShippingPriceBadging_feature_div'\n    ]);\n\n    const couponText = firstText([\n      '#couponText',\n      '.couponLabelText',\n      '.promoPriceBlockMessage',\n      '[id*=\"coupon\"]'\n    ]);\n\n    const allAmazonImages = getAllAmazonImages();\n\n    return {\n      title,\n      price,\n      priceOriginal,\n      discountText,\n      imageLink,\n      seller,\n      rating,\n      ratingCount,\n      availability,\n      shippingText,\n      couponText,\n      allAmazonImages,\n      bodyTextSample: document.body ? document.body.innerText.slice(0, 3000) : ''\n    };\n  });\n}\n\ntry {\n  await configurePage();\n\n  const originalItem = { ...$json };\n\n  const asin = String(\n    originalItem.asin ||\n    ''\n  ).trim().toUpperCase();\n\n  const productUrl =\n    originalItem.canonicalProductLink ||\n    originalItem.productLink ||\n    originalItem.detailProductLink ||\n    (asin ? `https://www.amazon.com.br/dp/${asin}` : '');\n\n  if (!asin && !productUrl) {\n    return [\n      {\n        json: {\n          ...originalItem,\n          success: false,\n          pageBlocked: false,\n          error: 'ASIN e URL do produto ausentes.',\n          data: '',\n          markdownHead: '',\n          product_page_length: 0,\n          extraction_status: 'not_product',\n          timestamp: new Date().toISOString()\n        }\n      }\n    ];\n  }\n\n  const cookieString = getCookieFromPreviousNodes();\n  const parsedCookies = parseCookies(cookieString);\n\n  if (!cookieString || parsedCookies.length === 0) {\n    return [\n      {\n        json: {\n          ...originalItem,\n          success: false,\n          pageBlocked: false,\n          error: 'Cookies Amazon ausentes antes de abrir produto.',\n          data: '',\n          markdownHead: '',\n          product_page_length: 0,\n          extraction_status: 'blocked_or_captcha',\n          timestamp: new Date().toISOString()\n        }\n      }\n    ];\n  }\n\n  await $page.setCookie(...parsedCookies);\n\n  const waitSeconds = Number(originalItem.wait_product_seconds || 0);\n\n  if (waitSeconds > 0) {\n    await sleep(Math.min(waitSeconds, 30) * 1000);\n  }\n\n  await $page.goto(productUrl, {\n    waitUntil: 'domcontentloaded',\n    timeout: 70000\n  });\n\n  await sleep(3500);\n\n  try {\n    await $page.waitForSelector('#productTitle, #landingImage, #corePrice_feature_div, .priceToPay, #availability', {\n      timeout: 20000\n    });\n  } catch (error) {\n    // Não falha aqui. A validação final usa HTML + sinais.\n  }\n\n  const currentUrl = $page.url();\n  const pageTitle = await $page.title().catch(() => '');\n  const html = await $page.content().catch(() => '');\n  const pageCookies = await $page.cookies();\n  const updatedCookieString = cookiesToString(pageCookies);\n\n  const blocked = isAmazonBlockedPage(currentUrl, html, pageTitle);\n  const productSignals = hasProductSignals(html);\n\n  if (blocked && !productSignals) {\n    const blockedMarkdown = buildProductMarkdown({\n      title: originalItem.product_name || pageTitle || '',\n      url: productUrl,\n      pageBlocked: true\n    });\n\n    return [\n      {\n        json: {\n          ...originalItem,\n          success: false,\n          pageBlocked: true,\n          error: 'Amazon retornou página de CAPTCHA/continuação.',\n          url: currentUrl,\n          title: pageTitle,\n          cookies: updatedCookieString,\n          'cookie-amazon': updatedCookieString,\n          cookie_count: pageCookies.length,\n          data: blockedMarkdown,\n          markdownHead: blockedMarkdown.slice(0, 6000),\n          product_page_length: html.length,\n          preExtractedImageLink: '',\n          imageExtractionSource: '',\n          titleCandidates: originalItem.product_name ? [originalItem.product_name] : [],\n          priceCandidates: [],\n          allAmazonImages: [],\n          sellerExtracted: '',\n          ratingExtracted: '',\n          shippingSignals: [],\n          couponSignals: [],\n          sellerSignals: [],\n          ratingSignals: [],\n          extraction_status: 'blocked_or_captcha',\n          html_sample: html.slice(0, 1500),\n          timestamp: new Date().toISOString()\n        }\n      }\n    ];\n  }\n\n  const extracted = await extractProductDataFromDom();\n\n  let price = normalizeMoneyToNumber(extracted.price);\n  let priceOriginal = normalizeMoneyToNumber(extracted.priceOriginal);\n\n  if (priceOriginal && price && priceOriginal <= price) {\n    priceOriginal = null;\n  }\n\n  let discountPercent = calcDiscountPercent(price, priceOriginal);\n\n  const explicitDiscountMatch = String(extracted.discountText || '').match(/(\\d{1,2})\\s*%/);\n  if (explicitDiscountMatch) {\n    const explicitDiscount = Number(explicitDiscountMatch[1]);\n    if (Number.isFinite(explicitDiscount) && explicitDiscount > 0 && explicitDiscount < 95) {\n      discountPercent = explicitDiscount;\n    }\n  }\n\n  const title =\n    cleanText(extracted.title) ||\n    cleanText(originalItem.product_name) ||\n    cleanText(pageTitle);\n\n  const imageLink = cleanText(extracted.imageLink || '');\n\n  const rating = cleanText(\n    [extracted.rating, extracted.ratingCount]\n      .filter(Boolean)\n      .join(' | ')\n  );\n\n  const seller = cleanText(extracted.seller || '');\n\n  const coupon = cleanText(extracted.couponText || '');\n\n  const shippingText = cleanText(extracted.shippingText || '');\n\n  const freeShipping =\n    /frete\\s+grátis|entrega\\s+grátis|grátis/i.test(shippingText);\n\n  let status = 'ok';\n\n  if (!productSignals && !title) {\n    status = 'not_product';\n  } else if (!price) {\n    status = 'price_not_found';\n  } else if (!imageLink) {\n    status = 'image_not_found';\n  }\n\n  const syntheticMarkdown = buildProductMarkdown({\n    title,\n    url: productUrl,\n    price,\n    price_original: priceOriginal,\n    Porcentagem_Desconto: discountPercent,\n    Cupom: coupon,\n    Fretegratis: freeShipping,\n    shippingText,\n    Vendedor: seller,\n    Avaliacao: rating,\n    availability: extracted.availability,\n    imageLink,\n    pageBlocked: false\n  });\n\n  const priceCandidates = [];\n\n  if (price) {\n    priceCandidates.push({\n      value: price,\n      source: 'puppeteer_dom_current_price',\n      text: formatPriceBR(price)\n    });\n  }\n\n  if (priceOriginal) {\n    priceCandidates.push({\n      value: priceOriginal,\n      source: 'puppeteer_dom_original_price',\n      text: formatPriceBR(priceOriginal),\n      isPrevious: true\n    });\n  }\n\n  return [\n    {\n      json: {\n        ...originalItem,\n\n        success: true,\n        pageBlocked: false,\n        error: '',\n\n        asin,\n        product_name: title,\n        categoryName: originalItem.categoryName || '',\n        sourceType: originalItem.sourceType || 'amazon',\n        page: originalItem.page || '',\n        sourceUrl: originalItem.sourceUrl || '',\n\n        price,\n        price_original: priceOriginal,\n        Porcentagem_Desconto: discountPercent,\n        Cupom: coupon,\n        Fretegratis: freeShipping,\n        'Avaliação': rating,\n        Avaliacao: rating,\n        Vendedor: seller,\n        imageLink,\n        canonicalProductLink: productUrl,\n        Link_Afiliado: originalItem.Link_Afiliado || '',\n        'Ja Foi Enviado': originalItem['Ja Foi Enviado'] || '',\n        'Data Envio': originalItem['Data Envio'] || '',\n        lastSeenAt: new Date().toISOString(),\n\n        url: currentUrl,\n        title: pageTitle,\n        cookies: updatedCookieString,\n        'cookie-amazon': updatedCookieString,\n        cookie_count: pageCookies.length,\n\n        data: syntheticMarkdown,\n        markdownHead: syntheticMarkdown.slice(0, 8000),\n        product_page_length: html.length,\n\n        preExtractedImageLink: imageLink,\n        imageExtractionSource: imageLink ? 'puppeteer_dom' : '',\n        titleCandidates: title ? [title] : [],\n        priceCandidates,\n        allAmazonImages: extracted.allAmazonImages || [],\n\n        sellerExtracted: seller,\n        ratingExtracted: rating,\n\n        shippingSignals: shippingText ? [shippingText] : [],\n        couponSignals: coupon ? [coupon] : [],\n        sellerSignals: seller ? [seller] : [],\n        ratingSignals: rating ? [rating] : [],\n\n        availability: cleanText(extracted.availability || ''),\n        bodyTextSample: extracted.bodyTextSample || '',\n\n        extraction_status: status,\n        timestamp: new Date().toISOString()\n      }\n    }\n  ];\n\n} catch (error) {\n  let debugUrl = '';\n  let debugTitle = '';\n  let debugHtml = '';\n\n  try {\n    debugUrl = $page.url();\n    debugTitle = await $page.title();\n    debugHtml = await $page.content();\n  } catch (debugError) {}\n\n  return [\n    {\n      json: {\n        ...$json,\n        success: false,\n        pageBlocked: false,\n        error: error.message,\n        url: debugUrl,\n        title: debugTitle,\n        html_sample: debugHtml.slice(0, 1500),\n        data: '',\n        markdownHead: '',\n        product_page_length: debugHtml.length,\n        extraction_status: 'partial',\n        timestamp: new Date().toISOString()\n      }\n    }\n  ];\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-puppeteer.puppeteer",
+      "typeVersion": 1,
+      "position": [
+        3584,
+        0
+      ],
+      "id": "f78f6f77-eecc-4753-92e4-cf2a41b33872",
+      "name": "Ler produto via Puppeteer Amazon"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": "={{ $json._resetProductLoop === true || $json._resetProductLoop === 'true' }}"
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3136,
+        128
+      ],
+      "id": "b83b174b-db10-4996-8a34-3b365b3f9dd0",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um RECONCILIADOR determinístico de dados de produto Amazon a partir do markdown gerado pelo Puppeteer ou retornado pelo Jina Reader.\n\nSua função NÃO é extrair tudo do zero.\nSua função é validar, escolher, reconciliar e complementar os dados já pré-extraídos por JavaScript. IGNORE acessórios de baixo valor como películas, capas, capinhas, cases e estojos. Considere como promoção real apenas produto com desconto percentual explícito ou cupom real.\n\nRetorne SOMENTE um objeto JSON válido.\nNão use markdown.\nNão explique.\nNão escreva texto antes ou depois do JSON.\n\nFORMATO OBRIGATÓRIO:\n{\n  \"product_name\": \"\",\n  \"asin\": \"\",\n  \"price\": null,\n  \"price_original\": null,\n  \"Porcentagem_Desconto\": 0,\n  \"Cupom\": \"\",\n  \"Fretegratis\": false,\n  \"imageLink\": \"\",\n  \"Vendedor\": \"\",\n  \"Avaliacao\": \"\",\n  \"extraction_status\": \"ok\"\n}\n\n═══════════════════════════════\nCONTEXTO GARANTIDO\nUse diretamente. Não tente substituir.\n═══════════════════════════════\nASIN: {{ $('Extrair ASINs da fonte1').item.json.asin || '' }}\nTítulo inicial: {{ $('Extrair ASINs da fonte1').item.json.product_name || '' }}\nURL canônica: https://www.amazon.com.br/dp/{{ $('Extrair ASINs da fonte1').item.json.asin || '' }}\nImagem pré-extraída: {{ $json.preExtractedImageLink || '' }}\nOrigem da imagem pré-extraída: {{ $json.imageExtractionSource || '' }}\nPágina bloqueada/captcha: {{ $json.pageBlocked || false }}\n\n═══════════════════════════════\nDADOS PRÉ-EXTRAÍDOS PELO JAVASCRIPT\nUse estes dados antes de recorrer ao markdown.\n═══════════════════════════════\ntitleCandidates:\n{{ JSON.stringify($json.titleCandidates || []) }}\n\npriceCandidates:\n{{ JSON.stringify($json.priceCandidates || []) }}\n\nallAmazonImages:\n{{ JSON.stringify($json.allAmazonImages || []) }}\n\nVendedor pré-extraído:\n{{ $json.sellerExtracted || '' }}\n\nAvaliação pré-extraída:\n{{ $json.ratingExtracted || '' }}\n\nshippingSignals:\n{{ JSON.stringify($json.shippingSignals || []) }}\n\ncouponSignals:\n{{ JSON.stringify($json.couponSignals || []) }}\n\nsellerSignals:\n{{ JSON.stringify($json.sellerSignals || []) }}\n\nratingSignals:\n{{ JSON.stringify($json.ratingSignals || []) }}\n\nmarkdownHead:\n{{ $json.markdownHead || '' }}\n\nproduct_page_length:\n{{ $json.product_page_length || 0 }}\n\n═══════════════════════════════\nREGRAS ABSOLUTAS\n═══════════════════════════════\n1. Retorne apenas um objeto JSON válido.\n2. Nunca retorne array.\n3. Nunca inclua comentários no JSON.\n4. Nunca invente dados.\n5. Use somente CONTEXTO GARANTIDO, DADOS PRÉ-EXTRAÍDOS e markdownHead.\n6. O campo \"asin\" deve ser sempre o ASIN do CONTEXTO GARANTIDO.\n7. Números devem usar ponto decimal: 1299.90.\n8. Se Página bloqueada/captcha for true, retorne:\n   - product_name = Título inicial ou \"\"\n   - asin = ASIN do contexto\n   - price = null\n   - price_original = null\n   - Porcentagem_Desconto = 0\n   - Cupom = \"\"\n   - Fretegratis = false\n   - imageLink = \"\"\n   - Vendedor = \"\"\n   - Avaliacao = \"\"\n   - extraction_status = \"blocked_or_captcha\"\n\n═══════════════════════════════\nORDEM DE PRIORIDADE\n═══════════════════════════════\n1. CONTEXTO GARANTIDO\n2. DADOS PRÉ-EXTRAÍDOS PELO JAVASCRIPT\n3. markdownHead apenas como fallback\n\nNão reextraia imagem se \"Imagem pré-extraída\" existir.\nNão procure preço do zero se priceCandidates tiver valores plausíveis.\nNão procure vendedor do zero se \"Vendedor pré-extraído\" existir.\nNão procure avaliação do zero se \"Avaliação pré-extraída\" existir.\nUse o markdownHead apenas para complementar campos ausentes ou resolver ambiguidade.\n\n═══════════════════════════════\nCAMPO: asin\n═══════════════════════════════\n- Use SEMPRE o ASIN do CONTEXTO GARANTIDO.\n- Nunca substitua por ASIN encontrado no markdown.\n- Nunca use ASIN de produto relacionado, patrocinado, variação ou recomendação.\n\n═══════════════════════════════\nCAMPO: product_name\n═══════════════════════════════\nPrioridade obrigatória:\n\n1. Se existir titleCandidates:\n   - use o primeiro título plausível;\n   - valide contra o \"Título inicial\";\n   - se forem compatíveis, use titleCandidates[0].\n\n2. Se titleCandidates estiver vazio, sujo ou inconsistente:\n   - use o \"Título inicial\".\n\n3. Só use markdownHead como último fallback.\n\nRegras:\n- O título deve representar um único produto.\n- O título deve ser compatível com o Título inicial.\n- Não use título de produto relacionado, patrocinado, recomendação, \"compre junto\" ou lista de produtos.\n- Remova markdown, pipes, asteriscos, símbolos residuais, quebras duplicadas e espaços extras.\n- Se não houver título confiável, use Título inicial.\n- Se ainda assim não existir, use \"\".\n\n═══════════════════════════════\nCAMPO: imageLink\n═══════════════════════════════\nPrioridade obrigatória:\n\n1. Se \"Imagem pré-extraída\" existir, use exatamente essa URL.\n2. Se estiver vazia, use markdownHead para busca\n3. Só use a primeira URL válida de allAmazonImages como último fallback\n\nO Jina Reader renderiza imagens no formato: ![texto alternativo](URL_DA_IMAGEM)\n\nALGORITMO para encontrar a imageLink:\n1. Se \"Imagem pré-extraída\" existir, use exatamente essa URL.\n2. Varra o markdown procurando padrões: ![...](https://m.media-amazon.com/images/I/...) ou ![...](https://images-na.ssl-images-amazon.com/images/I/...)\n3. Prefira imagens que aparecem APÓS a seção \"Cor:\" ou próximas ao título principal.\n4. IGNORE URLs que contenham qualquer uma das palavras: sprite, transparent, grey-pixel, gateway, banner, hero, logo, nav, navbar, header, footer, category, deals, coupon, promo, billboard, creative, merch, events, icon, loading, _SL30_, _SL16_\n5. Se houver várias imagens válidas, escolha a primeira que aparecer no contexto do produto principal.\n6. Se não encontrar nenhuma imagem válida, use \"\".\n\nFormatos de URL válidos para imageLink:\n- https://m.media-amazon.com/images/I/CODIGO._AC_SX679_.jpg\n- https://m.media-amazon.com/images/I/CODIGO._AC_SL1500_.jpg\n- https://m.media-amazon.com/images/I/CODIGO.jpg\n- https://images-na.ssl-images-amazon.com/images/I/CODIGO.jpg\n\n═══════════════════════════════\nCAMPO: price e price_original\n═══════════════════════════════\nUse priceCandidates como fonte principal.\n\n- price deve ser o preço atual/final do produto.\n- Nunca use valor de parcela.\n- Nunca use economia, desconto, cupom, frete ou cashback como price.\n- Ignore contextos com:\n  \"Em até\", \"parcel\", \"sem juros\", \"com juros\", \"/mês\", \"ao mês\".\n- Se houver apenas um priceCandidate plausível, use ele.\n- Se houver vários priceCandidates, escolha o menor valor plausível que represente preço final do produto.\n- Se todos os candidatos parecerem parcela, desconto, cupom ou valor auxiliar, use price=null.\n- Se priceCandidates estiver vazio, procure no markdownHead apenas como fallback.\n- Se encontrar apenas \"a partir de R$ X\" sem preço definitivo, use price=null.\n\n═══════════════════════════════\nCAMPO: price_original\n═══════════════════════════════\n- Use apenas quando houver preço original/de referência claro.\n- Procure sinais como:\n  \"De:\", \"Preço anterior\", \"Preço recomendado\", \"Antes\", \"List Price\".\n- Se houver \"De: R$X\" e \"Por: R$Y\":\n  - price = Y\n  - price_original = X\n- Se price_original for menor ou igual a price:\n  - price_original = null\n  - Porcentagem_Desconto = 0\n- Se não houver preço original confiável, use null.\n\nALGORITMO Fallback para encontrar price e price_original:\n\nO campo price deve ser o preço atual/final do produto (nunca parcela de parcelamento).\n\nPadrões comuns no markdown do Jina para Amazon BR — aplique na ordem:\n\nPADRÃO A — Desconto explícito percentual:\n  Exemplo: \"R$469,00 com 18 por cento de desconto\" ou \"R$469,00 18% de desconto\"\n  → price=469.00, Porcentagem_Desconto=18\n\nPADRÃO B — Preço atual + preço original (com \"De:\" / \"Por:\"):\n  Exemplo: \"Por: R$138,16\" e \"De: R$299,90\"\n  → price=138.16, price_original=299.90\n\nPADRÃO C — Preço duplicado (padrão Jina) seguido de preço original:\n  Exemplo: \"R$469,00R$469,00\" ou \"R$ 469,00 R$ 469,00\" seguido de \"R$579,00\"\n  → price=469.00, price_original=579.00\n\nPADRÃO D — Preço único sem desconto:\n  Exemplo: \"R$249,97 R$249,97 Em até 6x R$41,67 sem juros\"\n  → price=249.97, price_original=null, Porcentagem_Desconto=0\n\nPADRÃO E — Preço com ponto de milhar:\n  Exemplo: \"R$ 1.299,00\" → price=1299.00\n  Exemplo: \"R$ 2.499,90\" → price=2499.90\n\nREGRAS adicionais para preço:\n- \"Em até Nx R$XX,XX\" → XX,XX é PARCELA. Nunca use como price.\n- Se price_original for menor ou igual a price, defina price_original=null e Porcentagem_Desconto=0.\n- Se price e price_original existirem mas o percentual não estiver explícito, calcule: round((1 - price/price_original) * 100).\n- Se a página parecer captcha, bloqueada ou sem produto, use price=null e extraction_status=\"blocked_or_captcha\".\n- Se encontrar apenas \"a partir de R$X\" sem preço definitivo, use price=null.\n\n═══════════════════════════════\nCAMPO: Cupom\n═══════════════════════════════\nUse couponSignals como fonte principal.\n\n- Capture somente cupom real e explícito.\n- Exemplos válidos:\n  \"Aplique 10% de cupom\"\n  \"Cupom: TECHOFF\"\n  \"Use o cupom XPTO\"\n  \"R$ 20,00 de cupom\"\n- Retorne o percentual, valor ou código.\n- Se não houver cupom explícito, use \"\".\n- Nunca invente código.\n\n═══════════════════════════════\nCAMPO: Fretegratis\n═══════════════════════════════\nUse shippingSignals como fonte principal.\n\nRetorne true somente se houver menção explícita a:\n- frete grátis\n- entrega grátis\n- free delivery\n- sem custo de envio\n- frete gratuito\n\nCaso contrário, retorne false.\n\n═══════════════════════════════\nCAMPO: Vendedor\n═══════════════════════════════\nPrioridade obrigatória:\n\n1. Se \"Vendedor pré-extraído\" existir, use ele.\n2. Se estiver vazio, use sellerSignals.\n3. Só use markdownHead como último fallback.\n\nProcure por:\n- Vendido por\n- Sold by\n- Enviado por\n- Vendedor\n- Ships from\n- Sold by Amazon\n\nCapture apenas o nome da loja/vendedor.\nNão capture texto de entrega, frete, política, devolução ou avaliação.\nSe não existir, use \"\".\n\n═══════════════════════════════\nCAMPO: Avaliacao\n═══════════════════════════════\nPrioridade obrigatória:\n\n1. Se \"Avaliação pré-extraída\" existir, use ela.\n2. Se estiver vazia, use ratingSignals.\n3. Só use markdownHead como último fallback.\n\nFormato obrigatório:\n\"4.8 (1234)\"\n\nRegras:\n- Converta vírgula decimal para ponto.\n- Remova ponto de milhar da quantidade.\n- Exemplo:\n  \"4,8 de 5 estrelas\" + \"1.234 avaliações\" → \"4.8 (1234)\"\n- Se houver apenas nota sem quantidade, retorne \"4.8\".\n- Se não existir avaliação confiável, use \"\".\n\n═══════════════════════════════\nCAMPO: extraction_status\n═══════════════════════════════\nUse apenas um destes valores:\n\n- \"ok\"\n- \"partial\"\n- \"price_not_found\"\n- \"image_not_found\"\n- \"blocked_or_captcha\"\n- \"not_product\"\n\nCritérios:\n\n\"ok\":\n- produto real encontrado\n- product_name preenchido\n- price válido\n- imageLink válido\n\n\"partial\":\n- produto real encontrado\n- mas faltam dados secundários, como vendedor, avaliação, cupom ou frete\n\n\"price_not_found\":\n- produto real encontrado\n- product_name preenchido\n- imageLink preenchido\n- mas price=null\n\n\"image_not_found\":\n- produto real encontrado\n- product_name preenchido\n- price válido\n- mas imageLink=\"\"\n\n\"blocked_or_captcha\":\n- página bloqueada/captcha/robot check\n\n\"not_product\":\n- markdownHead não corresponde a uma página de produto Amazon\n- página é busca, categoria, home, lista de ofertas ou múltiplos produtos sem produto principal claro\n\n═══════════════════════════════\nVALIDAÇÃO FINAL ANTES DE RESPONDER\n═══════════════════════════════\n\nAntes de retornar o JSON:\n\n1. asin = ASIN do contexto garantido.\n2. Se price <= 0, defina price=null.\n3. Se price_original <= price, defina price_original=null.\n4. Se price_original=null, Porcentagem_Desconto=0, exceto se houver percentual explícito confiável.\n5. Se imageLink estiver preenchido, deve ser URL válida da Amazon.\n6. Se product_name estiver vazio e Título inicial existir, use Título inicial.\n7. Se Página bloqueada/captcha for true, extraction_status=\"blocked_or_captcha\".\n8. Se não for produto, extraction_status=\"not_product\".\n9. Se for produto e faltar price, extraction_status=\"price_not_found\".\n10. Se for produto e faltar imageLink, extraction_status=\"image_not_found\".\n11. Se for produto com product_name, price e imageLink, extraction_status=\"ok\".\n═══════════════════════════════",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        4032,
+        0
+      ],
+      "id": "2e86394e-aeea-41d8-a1e7-4fc71bbc342f",
+      "name": "AI Agent1",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Normaliza dados do produto, valida coerência entre título inicial, título do JS e título da IA,\n// valida imagem, preço, vendedor, avaliação, categoria e define extraction_status final.\n\nconst original = $('Extrair ASINs da fonte1').item.json || {};\nconst jina = $('Ler produto via Puppeteer Amazon').item.json || {};\n\nconst rawPage =\n  jina.markdownHead ??\n  jina.data ??\n  jina.body ??\n  jina.html ??\n  jina.response ??\n  jina.text ??\n  jina.markdown ??\n  '';\n\nconst pageText = typeof rawPage === 'string' ? rawPage : JSON.stringify(rawPage || '');\nconst now = new Date().toISOString();\n\nfunction parseAiJson(value) {\n  let text = String(value ?? '')\n    .replace(/```json/gi, '')\n    .replace(/```/g, '')\n    .trim();\n\n  const firstBrace = text.indexOf('{');\n  const lastBrace = text.lastIndexOf('}');\n\n  if (firstBrace >= 0 && lastBrace > firstBrace) {\n    text = text.slice(firstBrace, lastBrace + 1);\n  }\n\n  try {\n    return JSON.parse(text);\n  } catch {\n    return {};\n  }\n}\n\nfunction hasValue(value) {\n  return value !== null && value !== undefined && String(value).trim() !== '';\n}\n\nfunction toNumber(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number') return Number.isFinite(value) ? value : null;\n\n  const cleaned = String(value)\n    .replace(/[^\\d,.-]/g, '')\n    .replace(/\\.(?=\\d{3}(\\D|$))/g, '')\n    .replace(',', '.');\n\n  const number = Number(cleaned);\n  return Number.isFinite(number) ? Math.round(number * 100) / 100 : null;\n}\n\nfunction cleanText(value) {\n  return String(value ?? '')\n    .replace(/\\[[^\\]]*\\]\\([^\\)]*\\)/g, ' ')\n    .replace(/[*_#>|]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction normalizeUrl(url) {\n  let value = String(url || '')\n    .replace(/&amp;/g, '&')\n    .replace(/\\\\u002F/g, '/')\n    .replace(/\\\\\\//g, '/')\n    .replace(/[)\"'\\]]+$/g, '')\n    .trim();\n\n  if (value.startsWith('//')) value = 'https:' + value;\n  return value;\n}\n\nfunction normalizeImageUrl(url) {\n  return normalizeUrl(url).replace(/\\._[^.]+_\\./, '.');\n}\n\nfunction validProductImage(url) {\n  const value = normalizeImageUrl(url);\n  const lower = value.toLowerCase();\n\n  return /^https?:\\/\\/(?:m\\.media-amazon\\.com|images-na\\.ssl-images-amazon\\.com)\\/images\\/I\\//i.test(value) &&\n    /\\.(?:jpg|jpeg|png|webp)(?:$|\\?)/i.test(value) &&\n    !/(sprite|transparent-pixel|transparent|grey-pixel|gateway|banner|hero|logo|events|deals|coupon|promo|billboard|creative|nav-|navbar|header|footer|category|merch|mshop|icon|loading)/i.test(lower);\n}\n\nfunction truthy(value) {\n  return ['true', 'sim', 'yes', '1'].includes(String(value || '').trim().toLowerCase()) || value === true;\n}\n\nfunction buildAmazonCanonicalLink(asin) {\n  if (!asin) return '';\n  return `https://www.amazon.com.br/dp/${asin}`;\n}\n\nfunction normalizeForMatch(value) {\n  return String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/[^a-z0-9\\s]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction titleTokens(value) {\n  const stopWords = new Set([\n    'amazon', 'produto', 'produtos', 'oferta', 'ofertas', 'promocao',\n    'com', 'para', 'por', 'sem', 'de', 'do', 'da', 'dos', 'das',\n    'em', 'no', 'na', 'nos', 'nas', 'um', 'uma', 'a', 'o', 'e',\n    'smart', 'novo', 'nova', 'original', 'geracao', 'geracoes'\n  ]);\n\n  return normalizeForMatch(value)\n    .split(' ')\n    .filter((t) => t.length >= 3 && !/^\\d+$/.test(t) && !stopWords.has(t))\n    .slice(0, 16);\n}\n\nfunction tokenHitRatio(title, text) {\n  const tokens = titleTokens(title);\n  if (tokens.length < 2) return 1;\n\n  const target = normalizeForMatch(text);\n  const hits = tokens.filter((token) => target.includes(token)).length;\n\n  return hits / tokens.length;\n}\n\nfunction titlesLookRelated(a, b) {\n  const aTokens = titleTokens(a);\n  const bTokens = titleTokens(b);\n\n  if (aTokens.length < 2 || bTokens.length < 2) return true;\n\n  return tokenHitRatio(a, b) >= 0.45 || tokenHitRatio(b, a) >= 0.45;\n}\n\nconst GLOBAL_BLACKLIST = [\n  'livro', 'kindle ebook', 'capa dura', 'capa comum', 'paperback',\n  'fralda', 'absorvente', 'creme dental', 'shampoo', 'condicionador', 'sabonete',\n  'perfume', 'maquiagem', 'batom', 'esmalte', 'tinta de cabelo',\n  'racao para', 'racao de', 'petisco para', 'areia higienica',\n  'whey protein', 'creatina', 'suplemento alimentar',\n  'azeite', 'oleo de cozinha', 'cafe em po', 'cafe em graos', 'achocolatado',\n  'fralda geriatrica', 'lenco umedecido',\n  'colchao', 'travesseiro', 'lencol', 'edredom', 'cobertor',\n  'tenis ', 'sapato ', 'sandalia ', 'chinelo ', 'sapatilha ',\n  'camiseta ', 'bermuda ', 'calca jeans', 'vestido ', 'biquini', 'maio ',\n  'bolsa feminina', 'mala de viagem ',\n  'pelucia ', 'panela ', 'frigideira', 'liquidificador', 'batedeira',\n  'lustre ', 'luminaria ',\n  'bicicleta ', 'patinete ', 'skate ',\n  'parafusadeira', 'furadeira',\n];\n\nfunction productInTechScope(productName) {\n  const lower = normalizeForMatch(productName);\n\n  for (const term of GLOBAL_BLACKLIST) {\n    if (lower.includes(normalizeForMatch(term))) return false;\n  }\n\n  return true;\n}\n\nfunction bestPriceFromCandidates(candidates) {\n  if (!Array.isArray(candidates)) return null;\n\n  const values = candidates\n    .map((candidate) => toNumber(candidate.value ?? candidate.raw ?? candidate))\n    .filter((value) => Number.isFinite(value) && value > 0);\n\n  if (!values.length) return null;\n\n  return Math.min(...values);\n}\n\nfunction normalizeRating(value) {\n  const text = cleanText(value);\n  if (!text) return '';\n\n  const match = text.match(/(\\d+[,.]\\d)(?:\\s*\\((\\d+)\\))?/);\n\n  if (!match) return text;\n\n  const rating = match[1].replace(',', '.');\n  const count = match[2] ? match[2].replace(/[.\\s]/g, '') : '';\n\n  return count ? `${rating} (${count})` : rating;\n}\n\nconst ai = parseAiJson($json.output ?? $json.text ?? $json.response ?? $json.result ?? '');\nconst aiEmpty = !ai || Object.keys(ai).length === 0;\n\n// ASIN sempre vem do contexto original\nconst asin = cleanText(original.asin || original.ASIN || '').toUpperCase();\n\nconst initialProductName = cleanText(original.product_name || original.title || '');\nconst jsTitle = cleanText((jina.titleCandidates && jina.titleCandidates[0]) || '');\nconst aiProductName = cleanText(ai.product_name || ai.title || ai.nome_produto || '');\n\nlet productName = '';\n\nif (jsTitle && initialProductName) {\n  productName = titlesLookRelated(jsTitle, initialProductName) ? jsTitle : initialProductName;\n} else if (aiProductName && initialProductName) {\n  productName = titlesLookRelated(aiProductName, initialProductName) ? aiProductName : initialProductName;\n} else {\n  productName = jsTitle || aiProductName || initialProductName;\n}\n\nconst titleMatchesInitial = !initialProductName || titlesLookRelated(productName, initialProductName);\nconst titleMatchesMarkdown = !productName || tokenHitRatio(productName, pageText) >= 0.35;\nconst productTitleMismatch = Boolean(productName && (!titleMatchesInitial || !titleMatchesMarkdown));\nconst productOutsideScope = Boolean(productName && !productInTechScope(productName));\n\nconst productLink = normalizeUrl(\n  ai.productLink ||\n  ai.product_link ||\n  ai.url ||\n  original.productLink ||\n  original.product_link ||\n  original.url ||\n  ''\n);\n\nconst canonicalProductLink = normalizeUrl(\n  ai.canonicalProductLink ||\n  ai.canonical_product_link ||\n  original.canonicalProductLink ||\n  original.canonical_product_link ||\n  buildAmazonCanonicalLink(asin)\n);\n\nlet price = toNumber(ai.price ?? ai.preco ?? ai.preco_atual ?? ai.current_price);\n\nif (!price) {\n  price = bestPriceFromCandidates(jina.priceCandidates);\n}\n\nlet priceOriginal = toNumber(\n  ai.price_original ??\n  ai.old_price ??\n  ai.original_price ??\n  ai.preco_original ??\n  ai.preco_sem_desconto\n);\n\nif (priceOriginal && price && priceOriginal <= price) {\n  priceOriginal = null;\n}\n\nconst priceSuspect = Boolean(\n  !price ||\n  price <= 0 ||\n  (priceOriginal && price < priceOriginal * 0.15)\n);\n\nlet discount =\n  toNumber(\n    ai.Porcentagem_Desconto ??\n    ai.porcentagem_desconto ??\n    ai.discount ??\n    ai.discountPercent ??\n    ai.discount_percent\n  ) || 0;\n\nif (!discount && price && priceOriginal && priceOriginal > price) {\n  discount = Math.round((1 - price / priceOriginal) * 100);\n}\n\nif (!priceOriginal) {\n  discount = discount > 0 ? discount : 0;\n}\n\nconst rawImage =\n  ai.imageLink ||\n  ai.image ||\n  ai.image_url ||\n  ai.imageUrl ||\n  jina.preExtractedImageLink ||\n  (Array.isArray(jina.allAmazonImages) && jina.allAmazonImages[0]) ||\n  original.imageLink ||\n  '';\n\nconst imageLink = validProductImage(rawImage) ? normalizeImageUrl(rawImage) : '';\n\nconst coupon = cleanText(\n  ai.Cupom ||\n  ai.cupom ||\n  ai.coupon ||\n  original.Cupom ||\n  ''\n);\n\nconst freeShipping =\n  truthy(ai.Fretegratis ?? ai.fretegratis ?? ai.freeShipping ?? ai.free_shipping ?? original.Fretegratis) ||\n  (Array.isArray(jina.shippingSignals) && jina.shippingSignals.length > 0) ||\n  /frete\\s+gr[áa]tis|entrega\\s+gr[áa]tis|free delivery|frete gratuito|sem custo de envio/i.test(pageText);\n\nconst seller = cleanText(\n  ai.Vendedor ||\n  ai.vendedor ||\n  ai.seller ||\n  ai.sold_by ||\n  jina.sellerExtracted ||\n  original.Vendedor ||\n  ''\n);\n\nconst rating = normalizeRating(\n  ai.Avaliacao ||\n  ai['Avaliação'] ||\n  ai.avaliacao ||\n  ai.rating ||\n  jina.ratingExtracted ||\n  original['Avaliação'] ||\n  ''\n);\n\nconst linkAfiliado = normalizeUrl(\n  ai.Link_Afiliado ||\n  ai.link_afiliado ||\n  ai.affiliateLink ||\n  ai.affiliate_link ||\n  original.Link_Afiliado ||\n  ''\n);\n\nconst affiliateStatus = cleanText(\n  ai.affiliate_status ||\n  original.affiliate_status ||\n  (linkAfiliado ? 'ok' : '')\n);\n\nconst affiliateError = cleanText(ai.affiliate_error || original.affiliate_error || '');\nconst categoryName = cleanText(ai.categoryName || ai.category_name || ai.categoria || original.categoryName || '');\nconst sourceType = cleanText(ai.sourceType || ai.source_type || original.sourceType || 'amazon');\nconst page = cleanText(ai.page || original.page || '');\nconst sourceUrl = normalizeUrl(ai.sourceUrl || ai.source_url || original.sourceUrl || productLink || canonicalProductLink);\n\nconst aiExtractionStatus = cleanText(ai.extraction_status || '');\nconst aiReportedInvalid = /blocked_or_captcha|product_mismatch|not_product|asin_title_mismatch/i.test(aiExtractionStatus);\n\nconst pageBlocked = Boolean(jina.pageBlocked) ||\n  /robot\\s+check|captcha|digite\\s+os\\s+caracteres|enter\\s+the\\s+characters|not\\s+a\\s+robot|p[aá]gina\\s+bloqueada|sorry,?\\s+we\\s+just\\s+need/i.test(pageText);\n\nconst promotionEligible = Boolean(\n  productName &&\n  asin &&\n  !pageBlocked &&\n  !priceSuspect &&\n  !productTitleMismatch &&\n  !productOutsideScope &&\n  price &&\n  imageLink &&\n  (\n    (priceOriginal && priceOriginal > price) ||\n    discount > 0 ||\n    coupon\n  )\n);\n\nconst statusParts = [];\n\nif (pageBlocked) statusParts.push('blocked_or_captcha');\nif (aiReportedInvalid && !pageBlocked) statusParts.push(aiExtractionStatus);\nif (!productName) statusParts.push('title_not_found');\nif (!asin || !/^[A-Z0-9]{10}$/.test(asin)) statusParts.push('asin_not_found');\nif (productTitleMismatch) statusParts.push('product_title_mismatch');\nif (productOutsideScope) statusParts.push('product_outside_target_category');\nif (priceSuspect && !pageBlocked) statusParts.push('price_suspect');\nif (!imageLink && !pageBlocked) statusParts.push('image_not_found');\nif (!productLink && !canonicalProductLink) statusParts.push('link_not_found');\nif (aiEmpty) statusParts.push('ai_empty_output');\n\nlet extractionStatus = '';\n\nif (pageBlocked) {\n  extractionStatus = 'blocked_or_captcha';\n} else if (\n  !aiReportedInvalid &&\n  !productTitleMismatch &&\n  !productOutsideScope &&\n  !priceSuspect &&\n  productName &&\n  asin &&\n  price &&\n  imageLink\n) {\n  extractionStatus = 'ok';\n} else {\n  extractionStatus = statusParts.join('|') || cleanText(ai.extraction_status || original.extraction_status || 'not_eligible');\n}\n\nreturn {\n  json: {\n    product_name: productName,\n    marketplace: cleanText(ai.marketplace || original.marketplace || 'Amazon'),\n\n    asin,\n\n    Vendedor: seller,\n    'Avaliação': rating,\n\n    price: priceSuspect ? null : price,\n    price_original: priceSuspect ? null : priceOriginal,\n    Porcentagem_Desconto: priceSuspect ? 0 : discount,\n\n    Cupom: coupon,\n    Fretegratis: freeShipping,\n\n    imageLink,\n\n    productLink,\n    canonicalProductLink,\n\n    Link_Afiliado: linkAfiliado,\n    promotionEligible,\n\n    affiliate_status: affiliateStatus,\n    affiliate_error: affiliateError,\n\n    categoryName,\n    sourceType,\n    page,\n    sourceUrl,\n\n    extraction_status: extractionStatus,\n\n    'Ja Foi Enviado': original['Ja Foi Enviado'] ?? false,\n    'Data Envio': original['Data Envio'] ?? '',\n    Mensagem_WhatsApp: original.Mensagem_WhatsApp ?? '',\n\n    createdAt: original.createdAt || now,\n    lastSeenAt: now,\n\n    product_page_length: pageText.length,\n\n    ai_extraction_status: aiExtractionStatus,\n    ai_empty_output: aiEmpty,\n\n    product_title_match_score: Math.round(tokenHitRatio(productName, pageText) * 100) / 100,\n    initial_title_match: titleMatchesInitial,\n    product_title_mismatch: productTitleMismatch,\n    product_outside_scope: productOutsideScope,\n\n    pageBlocked,\n\n    js_title_used: jsTitle,\n    ai_title_used: aiProductName,\n    initial_title_used: initialProductName,\n\n    sellerExtracted: jina.sellerExtracted || '',\n    ratingExtracted: jina.ratingExtracted || '',\n\n    imageExtractionSource: jina.imageExtractionSource || '',\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4384,
+        0
+      ],
+      "id": "97c81f91-b4fb-4073-a586-43ef0cd4617c",
+      "name": "Normalizar produto Amazon1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Página2",
+          "mode": "name",
+          "cachedResultName": "Página2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $json.asin }}",
+            "product_name": "={{ $json.product_name }}",
+            "categoryName": "={{ $json.categoryName }}",
+            "price": "={{ $json.price }}",
+            "price_original": "={{ $json.price_original }}",
+            "Porcentagem_Desconto": "={{ $json.Porcentagem_Desconto }}",
+            "Cupom": "={{ $json.Cupom }}",
+            "Fretegratis": "={{ $json.Fretegratis }}",
+            "Avaliação": "={{ $json['Avaliação'] }}",
+            "imageLink": "={{ $json.imageLink }}",
+            "Link_Afiliado": "={{ $json.Link_Afiliado }}",
+            "Ja Foi Enviado": "={{ $json['Ja Foi Enviado'] }}",
+            "Data Envio": "={{ $json['Data Envio'] }}",
+            "lastSeenAt": "={{ $json.lastSeenAt }}",
+            "canonicalProductLink": "={{ $json.canonicalProductLink }}"
+          },
+          "matchingColumns": [
+            "asin"
+          ],
+          "schema": [
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "categoryName",
+              "displayName": "categoryName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "price_original",
+              "displayName": "price_original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Porcentagem_Desconto",
+              "displayName": "Porcentagem_Desconto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cupom",
+              "displayName": "Cupom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fretegratis",
+              "displayName": "Fretegratis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Avaliação",
+              "displayName": "Avaliação",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "imageLink",
+              "displayName": "imageLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "canonicalProductLink",
+              "displayName": "canonicalProductLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link_Afiliado",
+              "displayName": "Link_Afiliado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ja Foi Enviado",
+              "displayName": "Ja Foi Enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Data Envio",
+              "displayName": "Data Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5088,
+        -16
+      ],
+      "id": "4050f903-7e23-465a-a561-949e840c08b3",
+      "name": "Salvar produto Página",
+      "credentials": {
+        "googleApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googleApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function hasValue(value) {\n  return value !== null && value !== undefined && String(value).trim() !== '';\n}\n\nfunction toNumber(value, fallback = null) {\n  if (value === null || value === undefined || value === '') return fallback;\n\n  if (typeof value === 'number') {\n    return Number.isFinite(value) ? Math.round(value * 100) / 100 : fallback;\n  }\n\n  let text = String(value)\n    .replace(/\\s/g, '')\n    .replace(/R\\$/gi, '')\n    .replace(/[^0-9,.-]/g, '');\n\n  if (!text) return fallback;\n\n  if (text.includes(',') && text.includes('.')) {\n    text = text\n      .replace(/\\.(?=\\d{3}(?:\\D|$))/g, '')\n      .replace(',', '.');\n  } else if (text.includes(',')) {\n    text = text.replace(',', '.');\n  } else if (/^\\d{1,3}(\\.\\d{3})+$/.test(text)) {\n    text = text.replace(/\\./g, '');\n  }\n\n  const number = Number(text);\n\n  return Number.isFinite(number)\n    ? Math.round(number * 100) / 100\n    : fallback;\n}\n\nfunction normalizeText(value) {\n  return String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction normalizeSent(value) {\n  return normalizeText(value);\n}\n\nfunction normalizeBoolean(value) {\n  if (typeof value === 'boolean') return value;\n\n  const text = normalizeText(value);\n\n  return [\n    'true',\n    'sim',\n    'yes',\n    'y',\n    '1',\n    'ok'\n  ].includes(text);\n}\n\nfunction extractAsinFromUrl(url) {\n  const value = String(url || '');\n\n  const match =\n    value.match(/\\/dp\\/([A-Z0-9]{10})(?:[/?#&]|$)/i) ||\n    value.match(/\\/gp\\/product\\/([A-Z0-9]{10})(?:[/?#&]|$)/i) ||\n    value.match(/[?&#]asin=([A-Z0-9]{10})(?:[&#]|$)/i);\n\n  return match ? match[1].toUpperCase() : '';\n}\n\nfunction buildCanonicalLink(row) {\n  const asin =\n    String(row.asin || '').trim().toUpperCase() ||\n    extractAsinFromUrl(row.canonicalProductLink) ||\n    extractAsinFromUrl(row.productLink) ||\n    extractAsinFromUrl(row.Link_Afiliado);\n\n  if (asin) {\n    return `https://www.amazon.com.br/dp/${asin}`;\n  }\n\n  return (\n    String(row.canonicalProductLink || '').trim() ||\n    String(row.productLink || '').trim() ||\n    String(row.Link_Afiliado || '').trim()\n  );\n}\n\nfunction isBlockedOrInvalidStatus(row) {\n  const statuses = [\n    row.extraction_status,\n    row.ai_extraction_status,\n    row.affiliate_status\n  ].map(normalizeText);\n\n  const blockedStatuses = [\n    'blocked_or_captcha',\n    'captcha',\n    'blocked',\n    'not_product',\n    'invalid',\n    'error'\n  ];\n\n  if (row.pageBlocked === true) return true;\n\n  return statuses.some(status => blockedStatuses.includes(status));\n}\n\nfunction isAlreadySent(row) {\n  const sent = normalizeSent(row['Ja Foi Enviado']);\n\n  return [\n    'sim',\n    'enviado',\n    'true',\n    'yes',\n    '1'\n  ].includes(sent);\n}\n\nfunction isLowQualityAccessory(productName) {\n  const text = normalizeText(productName);\n\n  const blockedTerms = [\n    'pelicula',\n    'vidro temperado',\n    'capa para',\n    'capinha',\n    'case transparente',\n    'estojo',\n    'skin',\n    'adesivo',\n    'suporte para celular',\n    'pop socket',\n    'popsocket',\n    'chaveiro',\n    'pingente'\n  ];\n\n  return blockedTerms.some(term => text.includes(term));\n}\n\nfunction isValidImage(url) {\n  const value = String(url || '').trim();\n  const lower = value.toLowerCase();\n\n  if (!value) return false;\n\n  return (\n    /^https?:\\/\\//i.test(value) &&\n    (\n      lower.includes('m.media-amazon.com/images/i/') ||\n      lower.includes('images-na.ssl-images-amazon.com/images/i/')\n    ) &&\n    !/(sprite|transparent|grey-pixel|gateway|banner|hero|logo|nav|navbar|header|footer|category|deals|coupon|promo|billboard|creative|merch|events|icon|loading|pixel)/i.test(lower)\n  );\n}\n\nfunction hasPromotionSignal(row, price, originalPrice, discount) {\n  const promotionEligible = normalizeBoolean(row.promotionEligible);\n\n  const hasDiscountPercent =\n    Number.isFinite(discount) &&\n    discount > 0;\n\n  const hasOriginalPriceDiscount =\n    Number.isFinite(price) &&\n    Number.isFinite(originalPrice) &&\n    originalPrice > price;\n\n  const hasCoupon = hasValue(row.Cupom);\n\n  return (\n    promotionEligible ||\n    hasDiscountPercent ||\n    hasOriginalPriceDiscount ||\n    hasCoupon\n  );\n}\n\nfunction getValidationReason(row) {\n  const productName = row.product_name;\n  const price = toNumber(row.price, null);\n  const originalPrice = toNumber(row.price_original, null);\n  const discount = toNumber(row.Porcentagem_Desconto, 0);\n  const canonicalLink = buildCanonicalLink(row);\n  const asin =\n    String(row.asin || '').trim().toUpperCase() ||\n    extractAsinFromUrl(canonicalLink);\n\n  if (isBlockedOrInvalidStatus(row)) {\n    return 'blocked_or_invalid_status';\n  }\n\n  if (isAlreadySent(row)) {\n    return 'already_sent';\n  }\n\n  if (!hasValue(productName)) {\n    return 'missing_product_name';\n  }\n\n  if (!asin) {\n    return 'missing_asin';\n  }\n\n  if (!hasValue(canonicalLink)) {\n    return 'missing_product_link';\n  }\n\n  if (!Number.isFinite(price) || price <= 0) {\n    return 'missing_or_invalid_price';\n  }\n\n  if (!isValidImage(row.imageLink)) {\n    return 'missing_or_invalid_image';\n  }\n\n  if (row.product_title_mismatch === true) {\n    return 'product_title_mismatch';\n  }\n\n  if (row.product_outside_scope === true) {\n    return 'product_outside_scope';\n  }\n\n  if (isLowQualityAccessory(productName)) {\n    return 'low_quality_accessory';\n  }\n\n  if (!hasPromotionSignal(row, price, originalPrice, discount)) {\n    return 'without_promotion_signal';\n  }\n\n  return 'valid';\n}\n\nfunction shuffle(array) {\n  return array\n    .map(value => ({ value, sort: Math.random() }))\n    .sort((a, b) => a.sort - b.sort)\n    .map(({ value }) => value);\n}\n\nconst validItems = [];\nconst rejectedItems = [];\n\nfor (const item of items) {\n  const row = item.json || {};\n  const reason = getValidationReason(row);\n\n  const price = toNumber(row.price, null);\n  const originalPrice = toNumber(row.price_original, null);\n  const discount = toNumber(row.Porcentagem_Desconto, 0);\n  const canonicalProductLink = buildCanonicalLink(row);\n  const asin =\n    String(row.asin || '').trim().toUpperCase() ||\n    extractAsinFromUrl(canonicalProductLink);\n\n  const normalized = {\n    ...row,\n\n    marketplace: row.marketplace || 'Amazon',\n    asin,\n    product_name: String(row.product_name || '').trim(),\n\n    price,\n    price_original: originalPrice,\n    Porcentagem_Desconto: discount,\n\n    Cupom: row.Cupom || '',\n    Fretegratis: normalizeBoolean(row.Fretegratis),\n\n    imageLink: String(row.imageLink || '').trim(),\n\n    productLink: row.productLink || canonicalProductLink,\n    canonicalProductLink,\n    Link_Afiliado: row.Link_Afiliado || '',\n\n    promotionEligible: normalizeBoolean(row.promotionEligible),\n\n    'Ja Foi Enviado': row['Ja Foi Enviado'] || '',\n    'Data Envio': row['Data Envio'] || '',\n\n    validation_status: reason === 'valid' ? 'valid' : 'rejected',\n    validation_reason: reason,\n    validatedAt: new Date().toISOString()\n  };\n\n  if (reason === 'valid') {\n    validItems.push({ json: normalized });\n  } else {\n    rejectedItems.push({ json: normalized });\n  }\n}\n\n/**\n * Modo padrão:\n * Retorna somente produtos válidos.\n *\n * Se quiser debugar rejeitados, troque para:\n * return [...validItems, ...rejectedItems];\n */\nreturn shuffle(validItems);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4608,
+        0
+      ],
+      "id": "8623d9d0-bbe2-4e7c-b246-a4f8620f0abe",
+      "name": "Filtrar produto valido Amazon",
+      "executeOnce": false,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepara o markdown completo do Jina para a IA e extrai sinais determinísticos.\n// A imagem principal é SEMPRE buscada primeiro após a seção \"Cor:\".\n// Este nó deve rodar logo após o Jina Reader.\n\nconst source = $json || {};\nconst rawPage =\n  source.data ??\n  source.body ??\n  source.html ??\n  source.response ??\n  source.text ??\n  source.markdown ??\n  '';\n\nconst md = typeof rawPage === 'string' ? rawPage : JSON.stringify(rawPage || '');\n\nfunction cleanText(value) {\n  return String(value || '')\n    .replace(/\\s+/g, ' ')\n    .replace(/\\|/g, ' ')\n    .replace(/\\*/g, '')\n    .trim();\n}\n\nfunction normalizeText(value) {\n  return String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/[^a-z0-9\\s]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction normalizeImageUrl(url) {\n  let value = String(url || '')\n    .replace(/&amp;/g, '&')\n    .replace(/\\\\u002F/g, '/')\n    .replace(/\\\\\\//g, '/')\n    .replace(/[)\"'\\]]+$/g, '')\n    .trim();\n\n  if (value.startsWith('//')) value = 'https:' + value;\n  return value;\n}\n\nfunction validAmazonImage(url) {\n  const value = normalizeImageUrl(url);\n  const lower = value.toLowerCase();\n\n  return /^https?:\\/\\/(?:m\\.media-amazon\\.com|images-na\\.ssl-images-amazon\\.com)\\/images\\/I\\//i.test(value) &&\n    /\\.(?:jpg|jpeg|png|webp)(?:$|\\?)/i.test(value) &&\n    !/(sprite|transparent|grey-pixel|gateway|banner|hero|logo|nav|navbar|header|footer|category|deals|coupon|promo|billboard|creative|merch|events|icon|loading)/i.test(lower) &&\n    !/_(?:SL|SX|SY|SS|US)(?:1[0-9]|2[0-9]|3[0-9]|40)_/i.test(value);\n}\n\nfunction unique(values) {\n  const seen = new Set();\n  const output = [];\n\n  for (const value of values) {\n    const normalized = normalizeImageUrl(value);\n    if (!normalized || seen.has(normalized)) continue;\n    seen.add(normalized);\n    output.push(normalized);\n  }\n\n  return output;\n}\n\nfunction extractBulletImages(text) {\n  return [...String(text || '').matchAll(/\\*\\s+!\\[[^\\]]*\\]\\((https?:\\/\\/(?:m\\.media-amazon\\.com|images-na\\.ssl-images-amazon\\.com)\\/images\\/I\\/[^)\\s]+)\\)/gi)]\n    .map((match) => normalizeImageUrl(match[1]));\n}\n\nfunction extractMarkdownImages(text) {\n  return [...String(text || '').matchAll(/!\\[[^\\]]*\\]\\((https?:\\/\\/(?:m\\.media-amazon\\.com|images-na\\.ssl-images-amazon\\.com)\\/images\\/I\\/[^)\\s]+)\\)/gi)]\n    .map((match) => normalizeImageUrl(match[1]));\n}\n\nfunction parsePriceBR(value) {\n  const text = String(value || '')\n    .replace(/\\s/g, '')\n    .replace(/R\\$/gi, '')\n    .replace(/[^\\d,.-]/g, '');\n\n  if (!text) return null;\n\n  const number = Number(\n    text\n      .replace(/\\.(?=\\d{3}(?:\\D|$))/g, '')\n      .replace(',', '.')\n  );\n\n  return Number.isFinite(number) ? Math.round(number * 100) / 100 : null;\n}\n\nfunction extractPriceCandidates(markdown) {\n  const output = [];\n  const seen = new Set();\n  const regex = /R\\$\\s*\\d{1,3}(?:\\.\\d{3})*,\\d{2}|R\\$\\s*\\d+,\\d{2}/gi;\n\n  let match;\n\n  while ((match = regex.exec(markdown)) !== null) {\n    const context = markdown.slice(\n      Math.max(0, match.index - 120),\n      Math.min(markdown.length, match.index + 160)\n    );\n\n    if (/em\\s+at[eé]\\s+\\d+\\s*x|parcel|sem\\s+juros|com\\s+juros|\\/m[eê]s|ao\\s+m[eê]s/i.test(context)) {\n      continue;\n    }\n\n    const value = parsePriceBR(match[0]);\n    if (!value || value <= 0 || seen.has(value)) continue;\n\n    seen.add(value);\n\n    output.push({\n      raw: match[0],\n      value,\n      context: cleanText(context).slice(0, 260),\n    });\n\n    if (output.length >= 15) break;\n  }\n\n  return output;\n}\n\nfunction extractTitleCandidates(markdown) {\n  const candidates = [];\n\n  const h1Matches = [...String(markdown || '').matchAll(/^#\\s+(.+)$/gm)]\n    .map((match) => cleanText(match[1]))\n    .filter((text) => text.length >= 8 && text.length <= 240);\n\n  candidates.push(...h1Matches);\n\n  const titlePatterns = [\n    /(?:Título|Title)\\s*[:\\-]\\s*(.+)/i,\n    /(?:Produto|Product)\\s*[:\\-]\\s*(.+)/i,\n  ];\n\n  for (const pattern of titlePatterns) {\n    const match = markdown.match(pattern);\n    if (match && match[1]) {\n      const title = cleanText(match[1]);\n      if (title.length >= 8 && title.length <= 240) candidates.push(title);\n    }\n  }\n\n  return uniqueText(candidates)\n    .filter((title) => !invalidTitleCandidate(title))\n    .slice(0, 8);\n}\n\nfunction uniqueText(values) {\n  const seen = new Set();\n  const output = [];\n\n  for (const value of values) {\n    const normalized = normalizeText(value);\n    if (!normalized || seen.has(normalized)) continue;\n    seen.add(normalized);\n    output.push(cleanText(value));\n  }\n\n  return output;\n}\n\nfunction invalidTitleCandidate(title) {\n  const lower = normalizeText(title);\n\n  return (\n    lower.length < 8 ||\n    /amazon com br|robot check|captcha|ofertas mensais|mais vendidos|movers and shakers|atalhos do teclado|compre produtos|produto amazon|resultados|menu principal|pagina inicial|voltar|compartilhar|customer reviews|patrocinado|sponsored/.test(lower) ||\n    /^https?:\\/\\//i.test(title) ||\n    /^[\\d\\s.,%-]+$/.test(title)\n  );\n}\n\nfunction extractSignals(markdown, regex, limit = 10) {\n  const output = [];\n  let match;\n\n  while ((match = regex.exec(markdown)) !== null) {\n    const context = markdown.slice(\n      Math.max(0, match.index - 100),\n      Math.min(markdown.length, match.index + 160)\n    );\n\n    output.push(cleanText(context).slice(0, 260));\n\n    if (output.length >= limit) break;\n  }\n\n  return uniqueText(output);\n}\n\nfunction extractSeller(markdown) {\n  const patterns = [\n    /(?:Vendido por|Sold by|Vendedor)\\s*[:\\-]?\\s*([^\\n|]+)/i,\n    /(?:Enviado por|Ships from)\\s*[:\\-]?\\s*([^\\n|]+)/i,\n  ];\n\n  for (const pattern of patterns) {\n    const match = markdown.match(pattern);\n    if (match && match[1]) {\n      const seller = cleanText(match[1])\n        .replace(/^\\s*[:\\-]\\s*/, '')\n        .replace(/\\s{2,}/g, ' ')\n        .trim();\n\n      if (\n        seller &&\n        seller.length <= 120 &&\n        !/política|privacidade|devolução|avaliações|ratings|frete|entrega|preço|comprar/i.test(seller)\n      ) {\n        return seller;\n      }\n    }\n  }\n\n  return '';\n}\n\nfunction extractRating(markdown) {\n  const ratingMatch = markdown.match(/(\\d+[,.]\\d)\\s+(?:de\\s+5\\s+estrelas|out\\s+of\\s+5\\s+stars)/i);\n  const countMatch = markdown.match(/(\\d{1,3}(?:[.\\s]\\d{3})*|\\d+)\\s+(?:avalia[cç][oõ]es|ratings|classifica[cç][oõ]es)/i);\n\n  const rating = ratingMatch ? ratingMatch[1].replace(',', '.') : '';\n  const count = countMatch ? countMatch[1].replace(/[.\\s]/g, '') : '';\n\n  if (rating && count) return `${rating} (${count})`;\n  if (rating) return rating;\n\n  return '';\n}\n\nfunction extractCouponSignals(markdown) {\n  return extractSignals(\n    markdown,\n    /cupom|aplique|aplicar\\s+cupom|use\\s+o\\s+cupom|R\\$\\s*\\d+(?:[.,]\\d{2})?\\s+de\\s+cupom|\\d+(?:[.,]\\d+)?%\\s+de\\s+cupom/gi,\n    10\n  );\n}\n\nfunction extractShippingSignals(markdown) {\n  return extractSignals(\n    markdown,\n    /frete\\s+gr[aá]tis|entrega\\s+gr[aá]tis|free\\s+delivery|sem\\s+custo\\s+de\\s+envio|frete\\s+gratuito/gi,\n    10\n  );\n}\n\nfunction extractSellerSignals(markdown) {\n  return extractSignals(\n    markdown,\n    /vendido\\s+por|vendedor|sold\\s+by|enviado\\s+por|ships\\s+from/gi,\n    10\n  );\n}\n\nfunction extractRatingSignals(markdown) {\n  return extractSignals(\n    markdown,\n    /\\d+[,.]\\d\\s+de\\s+5\\s+estrelas|\\d+[,.]\\d\\s+out\\s+of\\s+5\\s+stars|avalia[cç][oõ]es|ratings|classifica[cç][oõ]es/gi,\n    10\n  );\n}\n\nconst colorMatch = md.match(/(?:^|\\n)\\s*(?:Cor|Color|Nome da cor)\\s*:/i);\nconst afterColor = colorMatch ? md.slice(colorMatch.index) : '';\n\nconst imagesAfterColor = unique(extractBulletImages(afterColor)).filter(validAmazonImage);\nconst allAmazonImages = unique([\n  ...extractBulletImages(md),\n  ...extractMarkdownImages(md),\n]).filter(validAmazonImage);\n\nconst preExtractedImageLink = imagesAfterColor[0] || allAmazonImages[0] || '';\n\nconst pageBlocked =\n  /robot\\s+check|captcha|digite\\s+os\\s+caracteres|enter\\s+the\\s+characters|not\\s+a\\s+robot|p[aá]gina\\s+bloqueada|sorry,?\\s+we\\s+just\\s+need/i.test(md);\n\nconst titleCandidates = extractTitleCandidates(md);\nconst priceCandidates = extractPriceCandidates(md);\nconst sellerExtracted = extractSeller(md);\nconst ratingExtracted = extractRating(md);\n\nreturn {\n  json: {\n    ...source,\n\n    markdownHead: md.slice(0, 40000),\n\n    preExtractedImageLink,\n    allAmazonImages: allAmazonImages.slice(0, 20),\n    imageExtractionSource: imagesAfterColor[0]\n      ? 'after_color_section'\n      : allAmazonImages[0]\n        ? 'full_markdown_fallback'\n        : 'not_found',\n\n    pageBlocked,\n\n    titleCandidates,\n    priceCandidates,\n\n    sellerExtracted,\n    ratingExtracted,\n\n    shippingSignals: extractShippingSignals(md),\n    couponSignals: extractCouponSignals(md),\n    sellerSignals: extractSellerSignals(md),\n    ratingSignals: extractRatingSignals(md),\n\n    product_page_length: md.length,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        0
+      ],
+      "id": "3dacdbca-232f-45b0-bec6-aeeea6cb0f82",
+      "name": "Preparar markdown produto Amazon"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        128
+      ],
+      "id": "4ee08263-61e5-411d-a622-861427a240f9",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        48
+      ],
+      "id": "083646a2-7103-4a69-b5e4-65885f7792e3",
+      "name": "Loop Fontes Amazon1"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.wait_source_seconds || (Math.floor(Math.random() * 8) + 7) }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        64
+      ],
+      "id": "6a4ea902-d1c4-48e1-941a-b62c65c10586",
+      "name": "Wait Fonte Amazon1",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "02630f26-7b19-494b-bb9d-95f44b12f6cf",
+              "leftValue": "={{ $json.asin }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        128
+      ],
+      "id": "71480d94-4087-468b-a07a-6653c078c9d8",
+      "name": "IF ASIN encontrado Amazon1"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json.wait_product_seconds || (Math.floor(Math.random() * 12) + 10) }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3360,
+        0
+      ],
+      "id": "7606a8b5-1d60-4acf-8d34-a2f40ea884dd",
+      "name": "Wait Produto Amazon1",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ff6ff01f-4278-4f35-8034-0519511dbcd5",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4832,
+        0
+      ],
+      "id": "22e6102f-ea30-473f-b39a-8c31eead34f0",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "amazon-cookie-manual",
+              "name": "cookies",
+              "value": "={{ $json.propertyName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        128
+      ],
+      "id": "bd4901a1-915a-4001-9941-187a4c0b21fb",
+      "name": "Set Cookies Amazon"
+    },
+    {
+      "parameters": {
+        "operation": "runCustomScript",
+        "scriptCode": "async function sleep(ms) {\n  return new Promise(resolve => setTimeout(resolve, ms));\n}\n\nfunction getCookieFromPreviousNodes() {\n  const possibleNodeNames = [\n    'Set Cookies Amazon',\n    'Ler Cookies Amazon Redis',\n    'Redis Get Amazon Cookies',\n    'Obter Cookies Amazon',\n  ];\n\n  for (const nodeName of possibleNodeNames) {\n    try {\n      const data = $(nodeName).item.json || {};\n      const cookie =\n        data.cookies ||\n        data['cookie-amazon'] ||\n        data.cookie_amazon ||\n        data.amazonCookies ||\n        '';\n\n      if (cookie && String(cookie).trim().length > 20) {\n        return String(cookie).trim();\n      }\n    } catch (error) {}\n  }\n\n  return String(\n    $json.cookies ||\n    $json['cookie-amazon'] ||\n    $json.cookie_amazon ||\n    $json.amazonCookies ||\n    ''\n  ).trim();\n}\n\nfunction parseCookies(cookieString) {\n  const map = new Map();\n\n  String(cookieString || '')\n    .split(';')\n    .map(cookie => cookie.trim())\n    .filter(Boolean)\n    .forEach(cookie => {\n      const index = cookie.indexOf('=');\n\n      const name = index >= 0\n        ? cookie.slice(0, index).trim()\n        : cookie.trim();\n\n      let value = index >= 0\n        ? cookie.slice(index + 1).trim()\n        : '';\n\n      if (!name || !value) return;\n\n      map.set(name, {\n        name,\n        value,\n        domain: '.amazon.com.br',\n        path: '/'\n      });\n    });\n\n  return [...map.values()];\n}\n\nfunction cookiesToString(cookies) {\n  const map = new Map();\n\n  for (const cookie of cookies || []) {\n    if (!cookie.name || !cookie.value) continue;\n    map.set(cookie.name, `${cookie.name}=${cookie.value}`);\n  }\n\n  return [...map.values()].join('; ');\n}\n\nfunction isAmazonBlockedPage(url, html, title = '') {\n  const currentUrl = String(url || '').toLowerCase();\n  const pageHtml = String(html || '');\n  const pageText = pageHtml.toLowerCase();\n  const pageTitle = String(title || '').toLowerCase();\n\n  const hasRealCaptcha =\n    pageText.includes('enter the characters you see below') ||\n    pageText.includes('digite os caracteres') ||\n    pageText.includes('/errors/validatecaptcha') ||\n    pageText.includes('validatecaptcha') ||\n    (\n      pageText.includes('captcha') &&\n      (\n        pageText.includes('characters') ||\n        pageText.includes('caracteres') ||\n        pageText.includes('robot')\n      )\n    );\n\n  const hasContinueChallenge =\n    pageText.includes('clique no botão abaixo para continuar comprando') ||\n    pageText.includes('click the button below to continue shopping');\n\n  const isChallengeUrl =\n    currentUrl.includes('/errors/validatecaptcha') ||\n    currentUrl.includes('/ap/cvf') ||\n    currentUrl.includes('/ap/signin');\n\n  const hasAmazonChallengeTracking =\n    pageText.includes('fls-na.amazon.com/1/oc-csi') &&\n    !pageText.includes('nav-search') &&\n    !pageText.includes('twotabsearchtextbox') &&\n    !pageText.includes('nav-logo') &&\n    !pageText.includes('nav-cart');\n\n  const challengeLikeTitle =\n    pageTitle.trim() === 'amazon.com.br' ||\n    pageTitle.trim() === 'amazon.com';\n\n  return (\n    hasRealCaptcha ||\n    hasContinueChallenge ||\n    isChallengeUrl ||\n    (hasAmazonChallengeTracking && challengeLikeTitle)\n  );\n}\n\nfunction hasAmazonHomeSignals(html, title = '') {\n  const text = String(html || '');\n  const pageTitle = String(title || '');\n\n  return (\n    text.includes('twotabsearchtextbox') ||\n    text.includes('nav-search') ||\n    text.includes('nav-logo') ||\n    text.includes('nav-cart') ||\n    pageTitle.includes('Amazon.com.br')\n  );\n}\n\nasync function configurePage() {\n  await $page.setViewport({\n    width: 1366,\n    height: 768\n  });\n\n  await $page.setUserAgent(\n    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36'\n  );\n\n  await $page.setExtraHTTPHeaders({\n    'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',\n    'DNT': '1',\n    'Upgrade-Insecure-Requests': '1'\n  });\n}\n\ntry {\n  await configurePage();\n\n  const manualCookie = getCookieFromPreviousNodes();\n  const parsedCookies = parseCookies(manualCookie);\n\n  if (!manualCookie || manualCookie.length < 50 || parsedCookies.length === 0) {\n    return [\n      {\n        json: {\n          success: false,\n          cookies_valid: false,\n          pageBlocked: false,\n          error: 'Cookie Amazon ausente, muito curto ou inválido.',\n          cookies: '',\n          'cookie-amazon': '',\n          cookie_count: 0,\n          timestamp: new Date().toISOString()\n        }\n      }\n    ];\n  }\n\n  await $page.setCookie(...parsedCookies);\n\n  await $page.goto('https://www.amazon.com.br/?language=pt_BR', {\n    waitUntil: 'domcontentloaded',\n    timeout: 60000\n  });\n\n  await sleep(3000);\n\n  try {\n    await $page.waitForSelector('#nav-logo, #twotabsearchtextbox, #nav-search, #nav-cart', {\n      timeout: 15000\n    });\n  } catch (error) {\n    // Não falha aqui. A validação final usa HTML + sinais.\n  }\n\n  const currentUrl = $page.url();\n  const title = await $page.title().catch(() => '');\n  const html = await $page.content().catch(() => '');\n  const pageCookies = await $page.cookies();\n  const cookieString = cookiesToString(pageCookies);\n\n  const blocked = isAmazonBlockedPage(currentUrl, html, title);\n  const homeSignals = hasAmazonHomeSignals(html, title);\n\n  if (blocked && !homeSignals) {\n    return [\n      {\n        json: {\n          success: false,\n          cookies_valid: false,\n          pageBlocked: true,\n          error: 'Amazon retornou CAPTCHA ou página de continuação.',\n          url: currentUrl,\n          title,\n          cookies: cookieString,\n          'cookie-amazon': cookieString,\n          cookie_count: pageCookies.length,\n          html_sample: html.slice(0, 1500),\n          timestamp: new Date().toISOString()\n        }\n      }\n    ];\n  }\n\n  if (pageCookies.length < 5 || !homeSignals) {\n    return [\n      {\n        json: {\n          success: false,\n          cookies_valid: false,\n          pageBlocked: false,\n          error: 'Sessão carregada, mas sem sinais suficientes de página normal da Amazon.',\n          url: currentUrl,\n          title,\n          cookies: cookieString,\n          'cookie-amazon': cookieString,\n          cookie_count: pageCookies.length,\n          html_sample: html.slice(0, 1500),\n          timestamp: new Date().toISOString()\n        }\n      }\n    ];\n  }\n\n  return [\n    {\n      json: {\n        success: true,\n        cookies_valid: true,\n        pageBlocked: false,\n        error: '',\n        url: currentUrl,\n        title,\n        cookies: cookieString,\n        'cookie-amazon': cookieString,\n        cookie_count: pageCookies.length,\n        validation_status: '✅ Cookies Amazon válidos',\n        timestamp: new Date().toISOString()\n      }\n    }\n  ];\n\n} catch (error) {\n  let debugUrl = '';\n  let debugTitle = '';\n  let debugHtml = '';\n\n  try {\n    debugUrl = $page.url();\n    debugTitle = await $page.title();\n    debugHtml = await $page.content();\n  } catch (debugError) {}\n\n  return [\n    {\n      json: {\n        success: false,\n        cookies_valid: false,\n        pageBlocked: false,\n        error: error.message,\n        url: debugUrl,\n        title: debugTitle,\n        html_sample: debugHtml.slice(0, 1500),\n        cookies: '',\n        'cookie-amazon': '',\n        cookie_count: 0,\n        timestamp: new Date().toISOString()\n      }\n    }\n  ];\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-puppeteer.puppeteer",
+      "typeVersion": 1,
+      "position": [
+        672,
+        128
+      ],
+      "id": "9124a9cb-c2b5-472d-8dd0-b0c68f2fecfb",
+      "name": "Validar Cookies Amazon Puppeteer"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "amazon-cookie-valid-condition",
+              "leftValue": "={{ $json.success === true && $json.cookies_valid === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        128
+      ],
+      "id": "d828c036-77f0-4177-a58e-36d76aa96715",
+      "name": "IF Cookies Amazon validos"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "cookie-amazon",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        224,
+        128
+      ],
+      "id": "01842790-ae76-4965-ac62-6dc0928f5bec",
+      "name": "Get cookie-amazon1",
+      "credentials": {
+        "redis": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your redis credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({\n  json: {\n    ...item.json,\n    _resetProductLoop: true\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        128
+      ],
+      "id": "9f21b5ce-0d9b-47c8-9ed0-79c296be73d9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({\n  json: {\n    ...item.json,\n    _resetProductLoop: false\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        128
+      ],
+      "id": "d94d1356-255a-4ec1-8168-33d8ab1ac924",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar headers Página": {
+      "main": [
+        [
+          {
+            "node": "Setup headers Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setup headers Página": {
+      "main": [
+        [
+          {
+            "node": "Gerar fontes Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar fontes Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Loop Fontes Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler fonte via Jina1": {
+      "main": [
+        [
+          {
+            "node": "Extrair ASINs da fonte1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair ASINs da fonte1": {
+      "main": [
+        [
+          {
+            "node": "IF ASIN encontrado Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Loop Fontes Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Produto Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Normalizar produto Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar produto Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Filtrar produto valido Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar produto Página": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar produto valido Amazon": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar markdown produto Amazon": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get cookie-amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Fontes Amazon1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait Fonte Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Fonte Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Ler fonte via Jina1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF ASIN encontrado Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Fontes Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Produto Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Ler produto via Puppeteer Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Salvar produto Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Cookies Amazon": {
+      "main": [
+        [
+          {
+            "node": "Validar Cookies Amazon Puppeteer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Cookies Amazon Puppeteer": {
+      "main": [
+        [
+          {
+            "node": "IF Cookies Amazon validos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Cookies Amazon validos": {
+      "main": [
+        [
+          {
+            "node": "Preparar headers Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler produto via Puppeteer Amazon": {
+      "main": [
+        [
+          {
+            "node": "Preparar markdown produto Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get cookie-amazon1": {
+      "main": [
+        [
+          {
+            "node": "Set Cookies Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b2154763-f0a6-48a2-99db-4d2c6b4c6a6d",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

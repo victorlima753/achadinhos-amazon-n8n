@@ -1,0 +1,475 @@
+{
+  "name": "Amazon Gerar Link",
+  "nodes": [
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        640,
+        1024
+      ],
+      "id": "0469a5fd-2c47-475d-a5e2-90187867ae22",
+      "name": "Loop Links Amazon1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "cookie-amazon",
+        "key": "cookie-amazon",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        960
+      ],
+      "id": "b970399c-d9d7-4c60-be24-eb0e32d683fb",
+      "name": "Get cookie-amazon1",
+      "credentials": {
+        "redis": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your redis credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $('Loop Links Amazon1').item.json;\nconst cookie = $json['cookie-amazon'] || '';\nconst tag = 'techsouls0e-20';\n\nfunction canonicalUrl(row) {\n  const asin = String(row.asin || '').trim();\n  const base = String(row.canonicalProductLink || row.productLink || '').trim();\n\n  if (asin) return 'https://www.amazon.com.br/dp/' + asin;\n  return base.split('?')[0].split('#')[0];\n}\n\nfunction addTag(url, tag) {\n  try {\n    const parsed = new URL(url);\n    parsed.hash = '';\n    parsed.search = '';\n    parsed.searchParams.set('tag', tag);\n    return parsed.toString();\n  } catch (error) {\n    const clean = String(url || '').split('?')[0].split('#')[0];\n    return clean + '?tag=' + encodeURIComponent(tag);\n  }\n}\n\nconst canonicalProductLink = canonicalUrl(row);\nconst taggedUrl = addTag(canonicalProductLink, tag);\n\nreturn [\n  {\n    json: {\n      ...row,\n      amazonTag: tag,\n      canonicalProductLink,\n      taggedUrl,\n      url: taggedUrl,\n      cookie,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        960
+      ],
+      "id": "77180ca2-0555-49bc-b935-ed61c40c22e1",
+      "name": "Preparar URL afiliada Amazon1"
+    },
+    {
+      "parameters": {
+        "url": "https://www.amazon.com.br/associates/sitestripe/getShortUrl",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "longUrl",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "marketplaceId",
+              "value": "526970"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/javascript, */*; q=0.01"
+            },
+            {
+              "name": "accept-language",
+              "value": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7"
+            },
+            {
+              "name": "referer",
+              "value": "https://www.amazon.com.br/"
+            },
+            {
+              "name": "user-agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "x-requested-with",
+              "value": "XMLHttpRequest"
+            },
+            {
+              "name": "cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1520,
+        960
+      ],
+      "id": "498b2e23-ba95-479b-b232-8563c57cb13e",
+      "name": "Encurtar SiteStripe Amazon1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const original = $('Preparar URL afiliada Amazon1').item.json;\nconst response = items[0]?.json || {};\n\nfunction findShortUrl(value) {\n  if (typeof value === 'string' && /^https?:\\/\\//i.test(value)) return value;\n  if (!value || typeof value !== 'object') return '';\n  const direct = value.shortUrl || value.shortURL || value.short_url || value.url || value.data || value.amzn_assoc_short_url;\n  if (typeof direct === 'string' && /^https?:\\/\\//i.test(direct)) return direct;\n\n  for (const nested of Object.values(value)) {\n    if (nested && typeof nested === 'object') {\n      const found = findShortUrl(nested);\n      if (found) return found;\n    }\n  }\n\n  return '';\n}\n\nconst shortUrl = findShortUrl(response);\nconst error = response.error?.message || response.message || response.error || '';\nconst link = shortUrl || original.taggedUrl;\n\nreturn [\n  {\n    json: {\n      ...original,\n      Link_Afiliado: link,\n      affiliate_status: shortUrl ? 'short' : 'fallback',\n      affiliate_error: shortUrl ? '' : String(error || 'SiteStripe indisponivel; usando URL longa com tag.').slice(0, 500),\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        960
+      ],
+      "id": "46a93ecd-6d2d-4ac0-b402-4fb6091e8a17",
+      "name": "Resolver link afiliado Amazon1"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Página2",
+          "mode": "name",
+          "cachedResultName": "Página2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $json.asin }}",
+            "Link_Afiliado": "={{ $json.Link_Afiliado }}",
+            "lastSeenAt": "={{ $json.lastSeenAt }}"
+          },
+          "matchingColumns": [
+            "asin"
+          ],
+          "schema": [
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "categoryName",
+              "displayName": "categoryName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price_original",
+              "displayName": "price_original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Porcentagem_Desconto",
+              "displayName": "Porcentagem_Desconto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Cupom",
+              "displayName": "Cupom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Fretegratis",
+              "displayName": "Fretegratis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Avaliação",
+              "displayName": "Avaliação",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "imageLink",
+              "displayName": "imageLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "canonicalProductLink",
+              "displayName": "canonicalProductLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Link_Afiliado",
+              "displayName": "Link_Afiliado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ja Foi Enviado",
+              "displayName": "Ja Foi Enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Data Envio",
+              "displayName": "Data Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1968,
+        1040
+      ],
+      "id": "b03207da-ee84-4588-b7fa-37e5b72858de",
+      "name": "Atualizar link afiliado Página",
+      "credentials": {
+        "googleApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googleApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filtra apenas promoções reais pendentes de link afiliado.\n\nfunction hasValue(value) {\n  return value !== null && value !== undefined && String(value).trim() !== '';\n}\n\nfunction normalizeText(value) {\n  return String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/[^a-z0-9\\s]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction escapeRegExp(value) {\n  return String(value).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n}\n\nfunction containsKeyword(text, keyword) {\n  const source = ' ' + normalizeText(text) + ' ';\n  const term = normalizeText(keyword);\n  if (!term) return false;\n  if (!term.includes(' ') || term.length <= 3) return new RegExp('(^|\\\\s)' + escapeRegExp(term) + '(\\\\s|$)').test(source);\n  return source.includes(term);\n}\n\nfunction isDone(value) {\n  return ['ok','done','generated','created','short','fallback','manual','enviado','sim','true','1'].includes(String(value || '').trim().toLowerCase());\n}\n\nfunction toNumber(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number') return Number.isFinite(value) ? value : null;\n  let text = String(value).replace(/\\s/g, '').replace(/R\\$/gi, '').replace(/[^\\d,.-]/g, '');\n  if (!text) return null;\n  if (text.includes(',') && text.includes('.')) text = text.replace(/\\.(?=\\d{3}(?:\\D|$))/g, '').replace(',', '.');\n  else if (text.includes(',')) text = text.replace(',', '.');\n  const number = Number(text);\n  return Number.isFinite(number) ? Math.round(number * 100) / 100 : null;\n}\n\nfunction validProductImage(url) {\n  const value = String(url || '').trim();\n  const lower = value.toLowerCase();\n  return /^https?:\\/\\/(?:m\\.media-amazon\\.com|images-na\\.ssl-images-amazon\\.com)\\/images\\/I\\//i.test(value) &&\n    /\\.(?:jpg|jpeg|png|webp)(?:$|\\?)/i.test(value) &&\n    !/(sprite|transparent|grey-pixel|gateway|banner|hero|logo|nav|navbar|header|footer|category|deals|coupon|promo|billboard|creative|merch|events|icon|loading)/i.test(lower);\n}\n\nconst LOW_VALUE_ACCESSORY_BLACKLIST = ['pelicula','pelicula de vidro','vidro temperado','protetor de tela','capa ','capinha','case ','cases ','estojo','skin ','adesivo','snap case','capa para celular','capa de celular','case para celular','popsocket','pop socket'];\nfunction isLowValueAccessory(productName) {\n  const name = normalizeText(productName);\n  return LOW_VALUE_ACCESSORY_BLACKLIST.some(term => containsKeyword(name, term));\n}\n\nfunction validTitle(name, asin = '') {\n  const text = String(name || '').trim();\n  const lower = normalizeText(text);\n  return Boolean(text.length >= 8 && text.length <= 220 && text.toUpperCase() !== String(asin || '').toUpperCase() && !/^https?:\\/\\//i.test(text) && !/^[\\d\\s.,%-]+$/.test(text) && !/(amazon com br|robot check|captcha|ofertas mensais|mais vendidos|movers and shakers|produto amazon|resultados|patrocinado|sponsored)/i.test(lower) && !isLowValueAccessory(text));\n}\n\nfunction invalidStatus(status) {\n  return /blocked_or_captcha|not_product|price_suspect|title_not_found|asin_not_found|asin_invalid|product_title_mismatch|product_outside_target_category|category_not_found|image_not_found|ai_empty_output|link_not_found/.test(String(status || '').toLowerCase());\n}\n\nfunction hasRealPromotion(row) {\n  const price = toNumber(row.price);\n  const oldPrice = toNumber(row.price_original);\n  const discount = toNumber(row.Porcentagem_Desconto) || 0;\n  const coupon = String(row.Cupom || '').trim();\n\n  if (!Number.isFinite(price) || price <= 0) return false;\n  if (!coupon && discount <= 0) return false;\n  if (discount > 0 && (discount < 5 || discount >= 95)) return false;\n  if (oldPrice && (oldPrice <= price || price < oldPrice * 0.15)) return false;\n\n  return true;\n}\n\nreturn items\n  .filter(item => {\n    const row = item.json || {};\n    const asin = String(row.asin || '').trim().toUpperCase();\n\n    return /^[A-Z0-9]{10}$/.test(asin) &&\n      /^https?:\\/\\/www\\.amazon\\.com\\.br\\/dp\\/[A-Z0-9]{10}/i.test(String(row.canonicalProductLink || row.productLink || '')) &&\n      validTitle(row.product_name, asin) &&\n      validProductImage(row.imageLink) &&\n      hasRealPromotion(row) &&\n      !invalidStatus(row.extraction_status) &&\n      !hasValue(row.Link_Afiliado) &&\n      !isDone(row.affiliate_status);\n  })\n  .map(item => ({ json: { ...item.json, asin: String(item.json.asin || '').trim().toUpperCase() } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        1024
+      ],
+      "id": "afdada2a-249e-42da-adeb-914794032ce8",
+      "name": "Filtrar links pendentes Amazon"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1204865552,
+          "mode": "list",
+          "cachedResultName": "Página2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UE9W_DFSVUTTPj17tsIvfz3jwSV9GXk3WgzJUcV3EGw/edit#gid=1204865552"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        192,
+        1024
+      ],
+      "id": "91b12d6a-cdcc-4765-b50c-cd5cbb80499f",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googleSheetsTriggerOAuth2Api credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Links Amazon1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get cookie-amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get cookie-amazon1": {
+      "main": [
+        [
+          {
+            "node": "Preparar URL afiliada Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar URL afiliada Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Encurtar SiteStripe Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encurtar SiteStripe Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Resolver link afiliado Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver link afiliado Amazon1": {
+      "main": [
+        [
+          {
+            "node": "Atualizar link afiliado Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar link afiliado Página": {
+      "main": [
+        [
+          {
+            "node": "Loop Links Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar links pendentes Amazon": {
+      "main": [
+        [
+          {
+            "node": "Loop Links Amazon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filtrar links pendentes Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "75bc7d36-48c7-4e07-95c9-3e58789812dc",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

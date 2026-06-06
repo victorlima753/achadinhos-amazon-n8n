@@ -1,0 +1,578 @@
+{
+  "name": "AF Amazon enviar links",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1136,
+        176
+      ],
+      "id": "456018ff-e9ef-412c-94b4-082687ed8021",
+      "name": "10:00 - Enviar Amazon WhatsApp"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "evo-base-url",
+              "name": "evolutionBaseUrl",
+              "value": "YOUR_INSTANCE_ID",
+              "type": "string"
+            },
+            {
+              "id": "evo-instance",
+              "name": "evolutionInstance",
+              "value": "TechSouls",
+              "type": "string"
+            },
+            {
+              "id": "evo-api-key",
+              "name": "evolutionApiKey",
+              "value": "E9B2DBEFC531-46AC-9276-4868174040FA",
+              "type": "string"
+            },
+            {
+              "id": "wa-group",
+              "name": "whatsappGroupId",
+              "value": "120363424870802160@g.us",
+              "type": "string"
+            },
+            {
+              "id": "delay-min",
+              "name": "delaySeconds",
+              "value": 180,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        176
+      ],
+      "id": "b26d931a-3700-4da7-a0e1-708ee1a5cc58",
+      "name": "Config Amazon WhatsApp"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Página2",
+          "mode": "name",
+          "cachedResultName": "Página2"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -688,
+        176
+      ],
+      "id": "ae6770a5-8296-4496-94ec-1ad46cc72aad",
+      "name": "Buscar ofertas Página2",
+      "credentials": {
+        "googleApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googleApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function hasValue(value) {\n  return value !== null && value !== undefined && String(value).trim() !== '';\n}\n\nfunction normalizeText(value) {\n  return String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .trim()\n    .toLowerCase();\n}\n\nfunction normalizeAsin(value) {\n  return String(value || '').trim().toUpperCase();\n}\n\nfunction isSent(value) {\n  return ['sim', 'enviado', 'true', '1', 'yes'].includes(normalizeText(value));\n}\n\nfunction toNumber(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number') return Number.isFinite(value) ? value : null;\n  let text = String(value)\n    .replace(/\\s/g, '')\n    .replace(/R\\$/gi, '')\n    .replace(/[^\\d,.-]/g, '');\n  if (!text) return null;\n  const hasComma = text.includes(',');\n  const hasDot = text.includes('.');\n  if (hasComma && hasDot) {\n    text = text.replace(/\\.(?=\\d{3}(?:\\D|$))/g, '').replace(',', '.');\n  } else if (hasComma) {\n    text = text.replace(',', '.');\n  }\n  const number = Number(text);\n  return Number.isFinite(number) ? number : null;\n}\n\nfunction roundMoney(value) {\n  return value === null || value === undefined || !Number.isFinite(value)\n    ? null\n    : Math.round(value * 100) / 100;\n}\n\nfunction couponDiscount(coupon, price) {\n  if (!Number.isFinite(price) || price <= 0) return 0;\n  const text = String(coupon || '').trim();\n  if (!text) return 0;\n  const percentMatch = text.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:%|por\\s+cento)/i);\n  if (percentMatch) {\n    const percent = toNumber(percentMatch[1]);\n    if (percent && percent > 0 && percent < 100) return price * (percent / 100);\n  }\n  const moneyMatch = text.match(/(?:R\\$\\s*)?(\\d+(?:[.,]\\d{1,2})?)\\s*(?:reais|real)/i) ||\n    text.match(/R\\$\\s*(\\d+(?:[.,]\\d{1,2})?)/i);\n  if (moneyMatch) {\n    const amount = toNumber(moneyMatch[1]);\n    if (amount && amount > 0 && amount < price) return amount;\n  }\n  return 0;\n}\n\nfunction rowNumberFrom(row, index) {\n  const candidates = [row.row_number, row.rowNumber, row.__rowNumber, row._rowNumber, row.RowNumber];\n  for (const value of candidates) {\n    const number = Number(value);\n    if (Number.isFinite(number) && number >= 2) return number;\n  }\n  return index + 2;\n}\n\nfunction completenessScore(row) {\n  const fields = [\n    'product_name','asin','price','price_original','Porcentagem_Desconto',\n    'Cupom','Fretegratis','imageLink','Link_Afiliado','categoryName',\n    'Avaliação','lastSeenAt'\n  ];\n  return fields.reduce((score, field) => score + (hasValue(row[field]) ? 1 : 0), 0);\n}\n\nfunction lastSeenMs(row) {\n  const date = Date.parse(row.lastSeenAt || '');\n  return Number.isFinite(date) ? date : 0;\n}\n\nfunction invalidReasons(row, asin, price) {\n  const reasons = [];\n  if (!hasValue(asin)) reasons.push('missing_asin');\n  if (!hasValue(row.product_name)) reasons.push('missing_product_name');\n  if (!Number.isFinite(price) || price <= 0) reasons.push('missing_or_invalid_price');\n  if (!hasValue(row.imageLink) || !/^https?:\\/\\//i.test(String(row.imageLink))) reasons.push('missing_or_invalid_imageLink');\n  if (!hasValue(row.Link_Afiliado)) reasons.push('missing_affiliate_link');\n  return reasons;\n}\n\nfunction hasRealDeal(row, price) {\n  const discount = toNumber(row.Porcentagem_Desconto) || 0;\n  const priceOrig = toNumber(row.price_original);\n  const coupon = String(row.Cupom || '').trim();\n  // Aceita: desconto >= 5%, OU preço original presente, OU cupom válido\n  return (discount >= 5) || (priceOrig && priceOrig > price) || coupon.length > 0;\n}\n\nfunction compareBest(a, b) {\n  if (a.effectivePrice !== b.effectivePrice) return a.effectivePrice - b.effectivePrice;\n  if (a.completeness !== b.completeness) return b.completeness - a.completeness;\n  const dateDiff = lastSeenMs(b.row) - lastSeenMs(a.row);\n  if (dateDiff !== 0) return dateDiff;\n  return a.rowNumber - b.rowNumber;\n}\n\nfunction analyze(inputItems) {\n  const rows = inputItems.map((item, index) => {\n    const row = item.json || {};\n    const asin = normalizeAsin(row.asin);\n    const price = toNumber(row.price);\n    const priceOriginal = toNumber(row.price_original);\n    const couponDiscountValue = couponDiscount(row.Cupom, price);\n    const effectivePrice = price === null ? null : Math.max(0, price - couponDiscountValue);\n    const rowNumber = rowNumberFrom(row, index);\n    const deleteReasons = invalidReasons(row, asin, price);\n\n    // Rejeitar produtos sem oferta real\n    if (price && !deleteReasons.length && !hasRealDeal(row, price)) {\n      deleteReasons.push('no_real_deal');\n    }\n\n    return {\n      row, index, asin, price, priceOriginal, couponDiscountValue,\n      effectivePrice, rowNumber,\n      completeness: completenessScore(row),\n      sent: isSent(row['Ja Foi Enviado']),\n      invalid: deleteReasons.length > 0,\n      deleteReasons,\n    };\n  });\n\n  const deleteRows = [];\n  const validRows = [];\n  const groups = new Map();\n\n  for (const entry of rows) {\n    if (entry.invalid) {\n      deleteRows.push({ ...entry, deleteReason: 'invalid_product' });\n      continue;\n    }\n    validRows.push(entry);\n    if (!groups.has(entry.asin)) groups.set(entry.asin, []);\n    groups.get(entry.asin).push(entry);\n  }\n\n  const keepRows = [];\n  for (const group of groups.values()) {\n    const sorted = [...group].sort(compareBest);\n    const kept = sorted[0];\n    keepRows.push(kept);\n    for (const duplicate of sorted.slice(1)) {\n      deleteRows.push({\n        ...duplicate,\n        deleteReason: 'duplicate_worse_price',\n        deleteReasons: ['duplicate_worse_price'],\n        keptAsin: kept.asin,\n        keptRowNumber: kept.rowNumber,\n        keptEffectivePrice: kept.effectivePrice,\n      });\n    }\n  }\n\n  return { keepRows, deleteRows, validRows };\n}\n\nconst analysis = analyze(items);\n\nfunction getPromotionScore(entry) {\n  const price = Number.isFinite(entry.effectivePrice) ? entry.effectivePrice : 999999;\n  const discount = toNumber(entry.row.Porcentagem_Desconto) || 0;\n  const completeness = entry.completeness || 0;\n\n  return (\n    discount * 3 +\n    completeness * 2 -\n    Math.min(price / 100, 50)\n  );\n}\n\nfunction shuffle(list) {\n  return list\n    .map((entry) => ({ entry, random: Math.random() }))\n    .sort((a, b) => a.random - b.random)\n    .map(({ entry }) => entry);\n}\n\nconst filteredOffers = analysis.keepRows\n  .filter((entry) => !entry.sent)\n  .map((entry) => ({\n    ...entry,\n    promotionScore: getPromotionScore(entry),\n  }))\n  .sort((a, b) => {\n    if (b.promotionScore !== a.promotionScore) return b.promotionScore - a.promotionScore;\n    if (a.effectivePrice !== b.effectivePrice) return a.effectivePrice - b.effectivePrice;\n    if (a.completeness !== b.completeness) return b.completeness - a.completeness;\n    return a.rowNumber - b.rowNumber;\n  });\n\nconst topLimit = Math.ceil(filteredOffers.length * 0.35);\nconst middleLimit = Math.ceil(filteredOffers.length * 0.75);\n\nconst topTier = filteredOffers.slice(0, topLimit);\nconst middleTier = filteredOffers.slice(topLimit, middleLimit);\nconst lowTier = filteredOffers.slice(middleLimit);\n\nreturn [\n  ...shuffle(topTier),\n  ...shuffle(middleTier),\n  ...shuffle(lowTier),\n].map((entry) => ({\n  json: {\n    ...entry.row,\n    price: roundMoney(entry.price),\n    price_original: entry.priceOriginal === null ? null : roundMoney(entry.priceOriginal),\n    effective_price: roundMoney(entry.effectivePrice),\n    coupon_discount_value: roundMoney(entry.couponDiscountValue),\n    dedupe_key: entry.asin,\n    source_row_number: entry.rowNumber,\n    data_completeness_score: entry.completeness,\n    promotion_score: roundMoney(entry.promotionScore),\n  },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -464,
+        80
+      ],
+      "id": "540861e7-d8ae-4c18-9688-f91a37c81e91",
+      "name": "Filtrar ofertas Amazon não enviadas"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -224,
+        80
+      ],
+      "id": "8f82e27c-4a02-43ae-b162-91eb2fc18ffe",
+      "name": "Loop Promoções Amazon"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um copywriter especialista em ofertas para grupos de WhatsApp no Brasil.\n\nSua tarefa é criar SOMENTE um hook curto para a primeira linha da promoção.\n\nProduto: {{ $json.product_name }}\nCategoria: {{ $json.categoryName }}\nPreço atual: R$ {{ $json.price }}\nPreço de/antes: R$ {{ $json.price_original || '' }}\nDesconto percentual: {{ $json.Porcentagem_Desconto || '' }}%\nCupom: {{ $json.Cupom || '' }}\n\nRetorne somente JSON válido neste formato:\n{\"hook\":\"TEXTO DO HOOK\"}\n\nREGRAS:\n- Retorne apenas JSON válido.\n- Não escreva legenda completa.\n- Não inclua nome do produto.\n- Não inclua preço.\n- Não inclua link.\n- Não inclua cupom.\n- O hook deve estar em CAIXA ALTA.\n- O hook deve ter no máximo 60 caracteres.\n- Use no máximo 1 emoji.\n- Linguagem natural, divertida e chamativa.\n- Estilo grupo de ofertas no WhatsApp.\n- Não invente informações.\n\nESTILO:\n- Hooks devem parecer naturais e espontâneos.\n- Pode usar humor leve, exagero e senso de urgência.\n- Pode usar referências leves e rápidas de Dark Souls, sem exagero.\n\nEASTER EGGS PERMITIDOS (usar ocasionalmente):\n- \"BOSS BARATO\"\n- \"DROP INSANO\"\n- \"LOOT RARO\"\n- \"BUILD OP\"\n- \"PRA NÃO FICAR HOLLOW\"\n- \"DIFÍCIL DE IGNORAR\"\n- \"PARECE BUG\"\n- \"QUASE APELÃO\"\n- \"LEVEL UP\"\n\nIMPORTANTE:\n- NÃO use termos obscuros ou difíceis.\n- NÃO comprometa clareza do hook.\n- A referência deve ser entendível mesmo pra quem não conhece o jogo.\n\nSE NÃO CONSEGUIR GERAR ALGO BOM:\n{\"hook\":\"ACHADO TECH NA AMAZON 🚀\"}\n\nEXEMPLOS:\n\n{\"hook\":\"DROP INSANO HOJE 🔥\"}\n{\"hook\":\"PRA NÃO FICAR HOLLOW 💀\"}\n{\"hook\":\"LOOT RARO DEMAIS 💰\"}\n{\"hook\":\"BUILD OP POR ESSE PREÇO ⚡\"}\n{\"hook\":\"TÁ BARATO DEMAIS 🔥\"}\n{\"hook\":\"ACHADO TECH NA AMAZON 🚀\"}\n{\"hook\":\"PREÇO DE OUTRO MUNDO 🔥\"}\n{\"hook\":\"BUGOU O PREÇO 💸\"}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6cf48256-899f-4d73-9bda-360f28ed0eb4",
+      "name": "AI Agent - Legenda Amazon",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta o caption do WhatsApp deterministicamente.\n// O hook vem da IA; o restante é construído por código para garantir consistência.\n\nconst original = $('Loop Promoções Amazon').item.json || {};\nlet aiOutput = items[0]?.json?.output || items[0]?.json?.text || '';\n\nfunction toNumber(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number') return Number.isFinite(value) ? value : null;\n  const number = Number(\n    String(value)\n      .replace(/[^\\d,.-]/g, '')\n      .replace(/\\.(?=\\d{3}(\\D|$))/g, '')\n      .replace(',', '.')\n  );\n  return Number.isFinite(number) ? number : null;\n}\n\nfunction money(value) {\n  const number = toNumber(value);\n  if (number === null) return '';\n  return number.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\n}\n\nfunction fallbackHook(product, category) {\n  const lower = String(product || '').toLowerCase();\n  const cat = String(category || '').toLowerCase();\n  if (lower.includes('iphone')) return 'IPHONE EM OFERTA 📱';\n  if (lower.includes('galaxy') || lower.includes('samsung')) return 'SAMSUNG NO PRECINHO 📱';\n  if (lower.includes('notebook') || lower.includes('laptop')) return 'NOTEBOOK EM OFERTA 💻';\n  if (lower.includes('ssd') || lower.includes('nvme')) return 'SSD COM DESCONTO 💾';\n  if (lower.includes('fone') || lower.includes('headset') || lower.includes('headphone')) return 'AUDIO EM OFERTA 🎧';\n  if (lower.includes('echo') || lower.includes('alexa')) return 'ALEXA NO PRECINHO 🔊';\n  if (lower.includes('kindle')) return 'KINDLE EM OFERTA 📖';\n  if (lower.includes('fire tv') || lower.includes('chromecast')) return 'STREAMING EM OFERTA 📺';\n  if (lower.includes('smart tv') || lower.includes(' tv ')) return 'SMART TV NO PRECINHO 📺';\n  if (lower.includes('mouse') || lower.includes('teclado')) return 'PERIFERICO EM OFERTA ⌨️';\n  if (lower.includes('monitor')) return 'MONITOR EM OFERTA 🖥️';\n  if (lower.includes('controle') || lower.includes('joystick') || lower.includes('xbox') || lower.includes('playstation') || cat.includes('games')) return 'GAMER EM OFERTA 🎮';\n  return 'ACHADO TECH NA AMAZON 🚀';\n}\n\nfunction extractHook(value, product, category) {\n  let text = String(value || '').replace(/```json|```/g, '').trim();\n  // Tenta parsear JSON\n  try {\n    const firstBrace = text.indexOf('{');\n    const lastBrace = text.lastIndexOf('}');\n    if (firstBrace >= 0 && lastBrace > firstBrace) {\n      const parsed = JSON.parse(text.slice(firstBrace, lastBrace + 1));\n      if (parsed.hook && typeof parsed.hook === 'string') {\n        return parsed.hook.trim().toUpperCase().slice(0, 60);\n      }\n      if (parsed.caption && typeof parsed.caption === 'string') {\n        const firstLine = parsed.caption.split(/\\r?\\n/).map(l => l.trim()).find(Boolean) || '';\n        if (firstLine && firstLine.length <= 60 && !firstLine.includes('R$') && !/https?:\\/\\//i.test(firstLine)) {\n          return firstLine.toUpperCase();\n        }\n      }\n    }\n  } catch (e) {}\n  // Fallback: pega primeira linha não vazia que pareça válida\n  const firstLine = String(text).split(/\\r?\\n/).map((l) => l.trim()).find(Boolean) || '';\n  if (firstLine && firstLine.length <= 60 && !/https?:\\/\\//i.test(firstLine) && !/R\\$/i.test(firstLine) && !firstLine.includes('{') && !firstLine.includes('*')) {\n    return firstLine.toUpperCase();\n  }\n  return fallbackHook(product, category);\n}\n\nfunction buildCaption(row, hook) {\n  const product = String(row.product_name || '').trim();\n  const price = money(row.price);\n  const oldPrice = money(row.price_original);\n  const coupon = String(row.Cupom || '').trim();\n  const link = String(row.Link_Afiliado || '').trim();\n  const lines = [hook, '', '*' + product + '*', ''];\n\n  if (oldPrice && price && oldPrice !== price) {\n    lines.push('De ' + oldPrice + ' por *' + price + '*');\n  } else if (price) {\n    lines.push('Por *' + price + '*');\n  }\n\n  if (coupon) lines.push('Cupom: *' + coupon + '*');\n  lines.push('', link);\n\n  return lines.filter((line, index, arr) => line !== '' || arr[index - 1] !== '').join('\\n').trim();\n}\n\n// Validação final antes de enviar\nfunction validProductImage(url) {\n  const value = String(url || '');\n  const lower = value.toLowerCase();\n  return /^https?:\\/\\/(?:m\\.media-amazon\\.com|images-na\\.ssl-images-amazon\\.com)\\/images\\/I\\//i.test(value) &&\n    !/(sprite|transparent-pixel|grey-pixel|gateway|banner|hero|logo|events|deals|coupon|promo|billboard|creative|nav-|navbar|header|footer|category|merch|mshop|icon|loading)/i.test(lower);\n}\n\nconst hook = extractHook(aiOutput, original.product_name, original.categoryName);\nconst caption = buildCaption(original, hook);\n\nconst imageOk = validProductImage(original.imageLink);\nconst priceOk = toNumber(original.price) > 0;\nconst link = String(original.Link_Afiliado || '').trim();\nconst linkOk = /^https?:\\/\\//i.test(link);\n\n// 🔥 NOVA VALIDAÇÃO (garante que o link está no caption)\nconst captionOk = link && caption.includes(link);\n\n// ✅ READY FINAL (mais seguro)\nconst readyToSend = imageOk && priceOk && linkOk && captionOk && String(original.product_name || '').trim().length >= 8;\n\nreturn [\n  {\n    json: {\n      ...original,\n      whatsapp_caption: caption,\n      whatsapp_image: original.imageLink,\n      ready_to_send: readyToSend,\n      validation_image_ok: imageOk,\n      validation_price_ok: priceOk,\n      validation_link_ok: linkOk,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        0
+      ],
+      "id": "6a8b14dd-e170-497b-a0ad-417d4055d4ad",
+      "name": "Preparar envio WhatsApp Amazon"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-image",
+        "instanceName": "=TechSouls",
+        "remoteJid": "=120363424870802160@g.us",
+        "media": "={{ $json.imageLink }}",
+        "caption": "={{ $json.whatsapp_caption }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "830310ca-e18c-4864-bb37-98b069929688",
+      "name": "Enviar imagem Amazon",
+      "credentials": {
+        "evolutionApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your evolutionApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Config Amazon WhatsApp').first().json.delaySeconds }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "2f7c4d09-b6cf-488b-a328-3e0a4c5b03a6",
+      "name": "Aguardar intervalo Amazon",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Página2",
+          "mode": "name",
+          "cachedResultName": "Página2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "asin": "={{ $('Preparar envio WhatsApp Amazon').item.json.asin }}",
+            "Ja Foi Enviado": "Sim",
+            "Data Envio": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "asin"
+          ],
+          "schema": [
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "categoryName",
+              "displayName": "categoryName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price_original",
+              "displayName": "price_original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Porcentagem_Desconto",
+              "displayName": "Porcentagem_Desconto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Cupom",
+              "displayName": "Cupom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Fretegratis",
+              "displayName": "Fretegratis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Avaliação",
+              "displayName": "Avaliação",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "imageLink",
+              "displayName": "imageLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "canonicalProductLink",
+              "displayName": "canonicalProductLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Link_Afiliado",
+              "displayName": "Link_Afiliado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Ja Foi Enviado",
+              "displayName": "Ja Foi Enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Data Envio",
+              "displayName": "Data Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lastSeenAt",
+              "displayName": "lastSeenAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        80
+      ],
+      "id": "4f189ed2-3ee1-4d33-9481-e528bd51ca58",
+      "name": "Marcar Amazon como enviado",
+      "credentials": {
+        "googleApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googleApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lista linhas a apagar: inválidas, duplicadas piores, ou antigas sem afiliado.\n\nfunction hasValue(value) {\n  return value !== null && value !== undefined && String(value).trim() !== '';\n}\n\nfunction normalizeText(value) {\n  return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase();\n}\n\nfunction normalizeAsin(value) {\n  return String(value || '').trim().toUpperCase();\n}\n\nfunction isSent(value) {\n  return ['sim', 'enviado', 'true', '1', 'yes', 'ok', 'done'].includes(normalizeText(value));\n}\n\nfunction toNumber(value) {\n  if (value === null || value === undefined || value === '') return null;\n  if (typeof value === 'number') return Number.isFinite(value) ? value : null;\n  let text = String(value).replace(/\\s/g, '').replace(/R\\$/gi, '').replace(/[^\\d,.-]/g, '');\n  if (!text) return null;\n  const hasComma = text.includes(',');\n  const hasDot = text.includes('.');\n  if (hasComma && hasDot) text = text.replace(/\\.(?=\\d{3}(?:\\D|$))/g, '').replace(',', '.');\n  else if (hasComma) text = text.replace(',', '.');\n  const number = Number(text);\n  return Number.isFinite(number) ? number : null;\n}\n\nfunction roundMoney(value) {\n  return value === null || value === undefined || !Number.isFinite(value) ? null : Math.round(value * 100) / 100;\n}\n\nfunction validProductImage(url) {\n  const value = String(url || '');\n  const lower = value.toLowerCase();\n  return /^https?:\\/\\/(?:m\\.media-amazon\\.com|images-na\\.ssl-images-amazon\\.com)\\/images\\/I\\//i.test(value) &&\n    !/(sprite|transparent-pixel|grey-pixel|gateway|banner|hero|logo|events|deals|coupon|promo|billboard|creative|nav-|navbar|header|footer|category|merch|mshop|icon|loading)/i.test(lower);\n}\n\nconst GLOBAL_BLACKLIST = [\n  'livro', 'kindle ebook', 'capa dura', 'capa comum', 'paperback',\n  'fralda', 'absorvente', 'tampao', 'creme dental', 'shampoo', 'condicionador', 'sabonete',\n  'perfume', 'maquiagem', 'batom', 'esmalte', 'tinta de cabelo',\n  'racao para', 'racao de', 'petisco para', 'areia higienica',\n  'whey protein', 'creatina', 'suplemento alimentar',\n  'azeite', 'oleo de cozinha', 'cafe em po', 'cafe em graos', 'achocolatado',\n  'fralda geriatrica', 'lenco umedecido',\n  'colchao', 'travesseiro', 'lencol', 'edredom', 'cobertor',\n  'tenis ', 'sapato ', 'sandalia ', 'chinelo ', 'sapatilha ',\n  'camiseta ', 'bermuda ', 'calca jeans', 'vestido ', 'biquini', 'maio ',\n  'bolsa feminina', 'mochila escolar', 'mala de viagem ',\n  'pelucia ', 'panela ', 'frigideira', 'liquidificador', 'batedeira',\n  'lustre ', 'luminaria ',\n  'bicicleta ', 'patinete ', 'skate ', 'parafusadeira', 'furadeira',\n];\n\nfunction matchesCategory(productName) {\n  const lower = normalizeText(productName);\n  for (const term of GLOBAL_BLACKLIST) {\n    if (lower.includes(term)) return false;\n  }\n  return true;\n}\n\nfunction rowNumberFrom(row, index) {\n  const candidates = [row.row_number, row.rowNumber, row.__rowNumber, row._rowNumber, row.RowNumber, row['row number'], row['Row Number']];\n  for (const value of candidates) {\n    const number = toNumber(value);\n    if (Number.isFinite(number) && number >= 2) return number;\n  }\n  return index + 2;\n}\n\nfunction completenessScore(row) {\n  const fields = ['product_name', 'asin', 'price', 'price_original', 'imageLink', 'Link_Afiliado', 'lastSeenAt'];\n  return fields.reduce((score, field) => score + (hasValue(row[field]) ? 1 : 0), 0);\n}\n\nfunction lastSeenMs(row) {\n  const date = Date.parse(row.lastSeenAt || row.createdAt || '');\n  return Number.isFinite(date) ? date : 0;\n}\n\nfunction createdAtMs(row) {\n  const date = Date.parse(row.createdAt || row.lastSeenAt || '');\n  return Number.isFinite(date) ? date : 0;\n}\n\nfunction ageDays(row) {\n  const ms = createdAtMs(row);\n  if (!ms) return 0;\n  return (Date.now() - ms) / (1000 * 60 * 60 * 24);\n}\n\nfunction invalidReasons(row, asin, price) {\n  const reasons = [];\n  if (!hasValue(asin)) reasons.push('missing_asin');\n  if (!hasValue(row.product_name) || String(row.product_name).trim().length < 8) reasons.push('missing_or_short_product_name');\n  if (!Number.isFinite(price) || price <= 0) reasons.push('missing_or_invalid_price');\n  if (!validProductImage(row.imageLink)) reasons.push('missing_or_invalid_imageLink');\n  if (!matchesCategory(row.product_name)) reasons.push('product_outside_target_category');\n  const status = String(row.extraction_status || '').toLowerCase();\n  if (/blocked_or_captcha|not_product|price_suspect|title_not_found|product_title_mismatch|image_not_found/.test(status)) {\n    reasons.push('extraction_status_invalid');\n  }\n  // Antigo (>7d) sem link afiliado e não enviado\n if (\n  !hasValue(row.Link_Afiliado) &&\n  ageDays(row) > 7 &&\n  !isSent(row['Ja Foi Enviado']) &&\n  ['short', 'fallback', 'manual', 'error', 'failed'].includes(String(row.affiliate_status || '').trim().toLowerCase())\n) {\n  reasons.push('stale_no_affiliate');\n}\n  return reasons;\n}\n\nfunction couponDiscount(coupon, price) {\n  if (!Number.isFinite(price) || price <= 0) return 0;\n  const text = String(coupon || '').trim();\n  if (!text) return 0;\n  const percentMatch = text.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:%|por\\s+cento)/i);\n  if (percentMatch) {\n    const percent = toNumber(percentMatch[1]);\n    if (percent && percent > 0 && percent < 100) return price * (percent / 100);\n  }\n  return 0;\n}\n\nfunction compareBest(a, b) {\n  if (a.effectivePrice !== b.effectivePrice) return a.effectivePrice - b.effectivePrice;\n  if (a.completeness !== b.completeness) return b.completeness - a.completeness;\n  const dateDiff = lastSeenMs(b.row) - lastSeenMs(a.row);\n  if (dateDiff !== 0) return dateDiff;\n  return a.rowNumber - b.rowNumber;\n}\n\nconst rows = items.map((item, index) => {\n  const row = item.json || {};\n  const asin = normalizeAsin(row.asin);\n  const price = toNumber(row.price);\n  const priceOriginal = toNumber(row.price_original);\n  const couponDiscountValue = couponDiscount(row.Cupom, price);\n  const effectivePrice = price === null ? null : Math.max(0, price - couponDiscountValue);\n  const rowNumber = rowNumberFrom(row, index);\n  const deleteReasons = invalidReasons(row, asin, price);\n  return {\n    row, index, asin, price, priceOriginal, effectivePrice, rowNumber,\n    completeness: completenessScore(row),\n    sent: isSent(row['Ja Foi Enviado']),\n    invalid: deleteReasons.length > 0,\n    deleteReasons,\n  };\n});\n\nconst deleteRows = [];\nconst groups = new Map();\n\nfor (const entry of rows) {\n  if (entry.invalid && !entry.sent) {\n    deleteRows.push({ ...entry, deleteReason: 'invalid_product' });\n    continue;\n  }\n  if (entry.invalid) continue; // já foi enviado, mantém para histórico\n  if (!groups.has(entry.asin)) groups.set(entry.asin, []);\n  groups.get(entry.asin).push(entry);\n}\n\nfor (const group of groups.values()) {\n  if (group.length <= 1) continue;\n  const sorted = [...group].sort(compareBest);\n  const kept = sorted[0];\n  for (const dup of sorted.slice(1)) {\n    if (dup.sent) continue;\n    deleteRows.push({\n      ...dup,\n      deleteReason: 'duplicate_worse_price',\n      deleteReasons: ['duplicate_worse_price'],\n      keptAsin: kept.asin,\n      keptRowNumber: kept.rowNumber,\n      keptEffectivePrice: kept.effectivePrice,\n    });\n  }\n}\n\nreturn deleteRows\n  .filter((entry) => Number.isFinite(entry.rowNumber))\n  .sort((a, b) => b.rowNumber - a.rowNumber)\n  .map((entry) => ({\n    json: {\n      delete_row_number: entry.rowNumber,\n      startIndex: entry.rowNumber,\n      numberToDelete: 1,\n      delete_reason: entry.deleteReason,\n      delete_reason_details: entry.deleteReasons.join('|'),\n      kept_asin: entry.keptAsin || entry.asin || '',\n      kept_row_number: entry.keptRowNumber || '',\n      kept_effective_price: roundMoney(entry.keptEffectivePrice),\n      effective_price: roundMoney(entry.effectivePrice),\n      original_row: entry.row,\n    },\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -464,
+        272
+      ],
+      "id": "dcca2aab-979f-4702-a730-046e6d66cc51",
+      "name": "Preparar linhas para apagar Amazon"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Página2",
+          "mode": "name",
+          "cachedResultName": "Página2"
+        },
+        "startIndex": "={{ $json.delete_row_number }}",
+        "numberToDelete": "={{ $json.numberToDelete || 1 }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -224,
+        272
+      ],
+      "id": "088aeaaf-a388-4e2c-bd83-02275ed19132",
+      "name": "Apagar linhas invalidas Amazon",
+      "credentials": {
+        "googleApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Configure your googleApi credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "10:00 - Enviar Amazon WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Config Amazon WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Amazon WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Buscar ofertas Página2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar ofertas Página2": {
+      "main": [
+        [
+          {
+            "node": "Filtrar ofertas Amazon não enviadas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar linhas para apagar Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar ofertas Amazon não enviadas": {
+      "main": [
+        [
+          {
+            "node": "Loop Promoções Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Promoções Amazon": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent - Legenda Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Legenda Amazon": {
+      "main": [
+        [
+          {
+            "node": "Preparar envio WhatsApp Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar envio WhatsApp Amazon": {
+      "main": [
+        [
+          {
+            "node": "Enviar imagem Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar imagem Amazon": {
+      "main": [
+        [
+          {
+            "node": "Aguardar intervalo Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar intervalo Amazon": {
+      "main": [
+        [
+          {
+            "node": "Marcar Amazon como enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar Amazon como enviado": {
+      "main": [
+        [
+          {
+            "node": "Loop Promoções Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar linhas para apagar Amazon": {
+      "main": [
+        [
+          {
+            "node": "Apagar linhas invalidas Amazon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "277478e7-92be-40d1-aea2-b027bafb31c8",
+  "meta": {},
+  "tags": []
+}
